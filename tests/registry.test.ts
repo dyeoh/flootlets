@@ -106,7 +106,12 @@ describe.each(items.filter((item) => item.files).map((item) => [item.name, item]
       const packages = new Set(item.dependencies?.map((d) => d.slice(0, d.lastIndexOf('@'))));
       for (const file of item.files!) {
         for (const [, specifier] of file.content.matchAll(/from '([^'.@][^']*|@[^/']+\/[^']+)'/g)) {
-          if (specifier!.startsWith('@/') || specifier!.startsWith('solid-js')) continue;
+          if (
+            specifier!.startsWith('@/') ||
+            specifier!.startsWith('solid-js') ||
+            specifier!.startsWith('@solidjs/web')
+          )
+            continue;
           const name = specifier!.startsWith('@')
             ? specifier!.split('/').slice(0, 2).join('/')
             : specifier!.split('/')[0]!;
