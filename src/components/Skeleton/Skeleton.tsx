@@ -3,7 +3,8 @@
  * readers; mark the loading region with aria-busy instead.
  */
 import { cva, type VariantProps } from 'class-variance-authority';
-import { type JSX, splitProps } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { omit } from 'solid-js';
 import { cn } from '../../lib/utils';
 
 export const skeletonVariants = cva(
@@ -29,16 +30,16 @@ export interface SkeletonProps
 }
 
 export function Skeleton(props: SkeletonProps) {
-  const [local, rest] = splitProps(props, ['width', 'height', 'shape', 'class', 'style']);
+  const rest = omit(props, 'width', 'height', 'shape', 'class', 'style');
   return (
     <span
       data-slot="skeleton"
-      class={cn(skeletonVariants({ shape: local.shape }), local.class)}
+      class={cn(skeletonVariants({ shape: props.shape }), props.class)}
       aria-hidden="true"
       style={{
-        'inline-size': local.width,
-        'block-size': local.height,
-        ...(typeof local.style === 'object' ? local.style : {}),
+        'inline-size': props.width,
+        'block-size': props.height,
+        ...(typeof props.style === 'object' ? props.style : {}),
       }}
       {...rest}
     />

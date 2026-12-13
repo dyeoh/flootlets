@@ -4,12 +4,13 @@
  * creates real DOM nodes, so one hoisted <svg> rendered twice would be moved.
  * Sized by the parent's [&_svg] rules or a size-* class; always decorative.
  */
-import { type JSX, splitProps } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { omit } from 'solid-js';
 
 type IconProps = JSX.SvgSVGAttributes<SVGSVGElement>;
 
 function Icon(props: IconProps) {
-  const [local, rest] = splitProps(props, ['children']);
+  const rest = omit(props, 'children');
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -24,7 +25,7 @@ function Icon(props: IconProps) {
       aria-hidden="true"
       {...rest}
     >
-      {local.children}
+      {props.children}
     </svg>
   );
 }

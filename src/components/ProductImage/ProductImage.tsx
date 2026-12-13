@@ -4,7 +4,8 @@
  * smallest that looks sharp (srcset/sizes); width/height reserve the space so
  * the page doesn't jump while it loads; a broken image shows a placeholder.
  */
-import { createSignal, type JSX, Show, splitProps } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { createSignal, omit, Show } from 'solid-js';
 import { cn } from '../../lib/utils';
 
 /** An image's two sizes (the `urls` object in gnerkulfloot API responses). */
@@ -48,7 +49,8 @@ function variantWidth(max: number, width?: number, height?: number): number {
 }
 
 export function ProductImage(props: ProductImageProps) {
-  const [local, rest] = splitProps(props, [
+  const rest = omit(
+    props,
     'urls',
     'alt',
     'width',
@@ -57,38 +59,38 @@ export function ProductImage(props: ProductImageProps) {
     'fallback',
     'class',
     'sizes',
-  ]);
+  );
   const [failed, setFailed] = createSignal(false);
   const ratio = () =>
-    local.width && local.height ? `${local.width} / ${local.height}` : undefined;
+    props.width && props.height ? `${props.width} / ${props.height}` : undefined;
   return (
     <Show
       when={!failed()}
       fallback={
         <span
           data-slot="product-image-fallback"
-          class={cn(productImageClass, productImageFallbackClass, local.class)}
-          role={local.alt ? 'img' : undefined}
-          aria-label={local.alt || undefined}
-          aria-hidden={local.alt ? undefined : 'true'}
+          class={cn(productImageClass, productImageFallbackClass, props.class)}
+          role={props.alt ? 'img' : undefined}
+          aria-label={props.alt || undefined}
+          aria-hidden={props.alt ? undefined : 'true'}
           style={{ 'aspect-ratio': ratio() }}
         >
-          <span aria-hidden="true">{local.fallback ?? local.alt}</span>
+          <span aria-hidden="true">{props.fallback ?? props.alt}</span>
         </span>
       }
     >
       <img
         data-slot="product-image"
-        class={cn(productImageClass, local.class)}
-        src={local.urls.large}
-        srcset={`${local.urls.thumb} ${variantWidth(THUMB_MAX, local.width, local.height)}w, ${local.urls.large} ${variantWidth(LARGE_MAX, local.width, local.height)}w`}
-        sizes={local.sizes ?? '(min-width: 64rem) 25vw, (min-width: 40rem) 50vw, 100vw'}
-        alt={local.alt}
-        width={local.width}
-        height={local.height}
-        loading={local.priority ? 'eager' : 'lazy'}
-        decoding={local.priority ? 'sync' : 'async'}
-        fetchpriority={local.priority ? 'high' : undefined}
+        class={cn(productImageClass, props.class)}
+        src={props.urls.large}
+        srcset={`${props.urls.thumb} ${variantWidth(THUMB_MAX, props.width, props.height)}w, ${props.urls.large} ${variantWidth(LARGE_MAX, props.width, props.height)}w`}
+        sizes={props.sizes ?? '(min-width: 64rem) 25vw, (min-width: 40rem) 50vw, 100vw'}
+        alt={props.alt}
+        width={props.width}
+        height={props.height}
+        loading={props.priority ? 'eager' : 'lazy'}
+        decoding={props.priority ? 'sync' : 'async'}
+        fetchpriority={props.priority ? 'high' : undefined}
         onError={() => setFailed(true)}
         {...rest}
       />

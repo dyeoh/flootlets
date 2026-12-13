@@ -11,7 +11,8 @@
  * Styled from buttonVariants, as shadcn/ui's Pagination: ghost links, the
  * current page outlined.
  */
-import { For, type JSX, Show, splitProps } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { For, omit, Show } from 'solid-js';
 import { ChevronLeftIcon, ChevronRightIcon, EllipsisIcon } from '../../lib/icons';
 import { cn } from '../../lib/utils';
 import { buttonVariants } from '../Button/Button';
@@ -68,7 +69,8 @@ export interface PaginationProps extends Omit<JSX.HTMLAttributes<HTMLElement>, '
 }
 
 export function Pagination(props: PaginationProps) {
-  const [local, rest] = splitProps(props, [
+  const rest = omit(
+    props,
     'page',
     'totalPages',
     'hasMore',
@@ -76,12 +78,12 @@ export function Pagination(props: PaginationProps) {
     'onPageChange',
     'labels',
     'class',
-  ]);
-  const labels = () => ({ ...DEFAULT_LABELS, ...local.labels });
-  const total = () => local.totalPages;
-  const hasNext = () => (total() !== undefined ? local.page < total()! : Boolean(local.hasMore));
-  const hasPrev = () => local.page > 1;
-  const pages = () => (total() !== undefined ? pageWindow(local.page, total()!) : []);
+  );
+  const labels = () => ({ ...DEFAULT_LABELS, ...props.labels });
+  const total = () => props.totalPages;
+  const hasNext = () => (total() !== undefined ? props.page < total()! : Boolean(props.hasMore));
+  const hasPrev = () => props.page > 1;
+  const pages = () => (total() !== undefined ? pageWindow(props.page, total()!) : []);
   const visible = () => (total() !== undefined ? total()! > 1 : hasPrev() || hasNext());
 
   const PageLink = (p: {
@@ -92,13 +94,13 @@ export function Pagination(props: PaginationProps) {
     class?: string;
   }) => (
     <Show
-      when={local.href}
+      when={props.href}
       fallback={
         <button
           type="button"
           class={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), p.class)}
           aria-label={p.label}
-          onClick={() => local.onPageChange?.(p.page)}
+          onClick={() => props.onPageChange?.(p.page)}
         >
           {p.children}
         </button>
@@ -154,7 +156,7 @@ export function Pagination(props: PaginationProps) {
   const Numbered = (p: { page: number }) => (
     <li>
       <Show
-        when={p.page !== local.page}
+        when={p.page !== props.page}
         fallback={
           <span
             class={cn(buttonVariants({ variant: 'outline', size: 'icon' }), pageClass)}
@@ -182,12 +184,12 @@ export function Pagination(props: PaginationProps) {
     <Show when={visible()}>
       <nav
         data-slot="pagination"
-        class={cn('mx-auto flex w-full justify-center', local.class)}
+        class={cn('mx-auto flex w-full justify-center', props.class)}
         aria-label={labels().nav}
         {...rest}
       >
         <ul class="m-0 flex list-none flex-wrap items-center gap-1 p-0">
-          <Edge page={local.page - 1} enabled={hasPrev()} text={labels().previous} rel="prev" />
+          <Edge page={props.page - 1} enabled={hasPrev()} text={labels().previous} rel="prev" />
           <Show
             when={total() !== undefined}
             fallback={
@@ -196,7 +198,7 @@ export function Pagination(props: PaginationProps) {
                   class={buttonVariants({ variant: 'outline', size: 'default' })}
                   aria-current="page"
                 >
-                  {labels().page(local.page)}
+                  {labels().page(props.page)}
                 </span>
               </li>
             }
@@ -215,7 +217,7 @@ export function Pagination(props: PaginationProps) {
               <Numbered page={total()!} />
             </Show>
           </Show>
-          <Edge page={local.page + 1} enabled={hasNext()} text={labels().next} rel="next" />
+          <Edge page={props.page + 1} enabled={hasNext()} text={labels().next} rel="next" />
         </ul>
       </nav>
     </Show>

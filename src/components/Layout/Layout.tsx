@@ -4,7 +4,8 @@
  * class passed in `class` overrides them.
  */
 import { cva, type VariantProps } from 'class-variance-authority';
-import { type JSX, splitProps } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { omit } from 'solid-js';
 import { cn } from '../../lib/utils';
 import { type Space, space } from '../../lib/space';
 
@@ -29,12 +30,12 @@ export interface StackProps
 
 /** Children in a column, evenly spaced. */
 export function Stack(props: StackProps) {
-  const [local, rest] = splitProps(props, ['gap', 'align', 'class', 'style']);
+  const rest = omit(props, 'gap', 'align', 'class', 'style');
   return (
     <div
       data-slot="stack"
-      class={cn(stackVariants({ align: local.align }), local.class)}
-      style={style({ '--gap': space(local.gap ?? 4) }, local.style)}
+      class={cn(stackVariants({ align: props.align }), props.class)}
+      style={style({ '--gap': space(props.gap ?? 4) }, props.style)}
       {...rest}
     />
   );
@@ -63,12 +64,12 @@ export interface ClusterProps
 
 /** Children in a row that wraps, e.g. buttons or badges. */
 export function Cluster(props: ClusterProps) {
-  const [local, rest] = splitProps(props, ['gap', 'justify', 'align', 'class', 'style']);
+  const rest = omit(props, 'gap', 'justify', 'align', 'class', 'style');
   return (
     <div
       data-slot="cluster"
-      class={cn(clusterVariants({ justify: local.justify, align: local.align }), local.class)}
-      style={style({ '--gap': space(local.gap ?? 2) }, local.style)}
+      class={cn(clusterVariants({ justify: props.justify, align: props.align }), props.class)}
+      style={style({ '--gap': space(props.gap ?? 2) }, props.style)}
       {...rest}
     />
   );
@@ -84,18 +85,18 @@ export interface GridProps extends JSX.HTMLAttributes<HTMLDivElement>, GapProps 
 
 /** Responsive grid, e.g. of product cards. */
 export function Grid(props: GridProps) {
-  const [local, rest] = splitProps(props, ['gap', 'minItemWidth', 'class', 'style']);
+  const rest = omit(props, 'gap', 'minItemWidth', 'class', 'style');
   return (
     <div
       data-slot="grid"
       // min() keeps one column from overflowing a container narrower than the minimum.
       class={cn(
         'grid grid-cols-[repeat(auto-fill,minmax(min(var(--min-item-width),100%),1fr))] gap-(--gap)',
-        local.class,
+        props.class,
       )}
       style={style(
-        { '--gap': space(local.gap ?? 4), '--min-item-width': local.minItemWidth ?? '14rem' },
-        local.style,
+        { '--gap': space(props.gap ?? 4), '--min-item-width': props.minItemWidth ?? '14rem' },
+        props.style,
       )}
       {...rest}
     />

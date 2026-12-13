@@ -2,8 +2,8 @@
  * EmptyState: what to show when there's nothing to show yet, like an empty
  * cart or a search with no results, with a way forward.
  */
-import { type JSX, Show, splitProps } from 'solid-js';
-import { Dynamic } from 'solid-js/web';
+import { omit, Show } from 'solid-js';
+import { Dynamic, type JSX } from '@solidjs/web';
 import { cn } from '../../lib/utils';
 
 export interface EmptyStateProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, 'title'> {
@@ -18,40 +18,33 @@ export interface EmptyStateProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>
 }
 
 export function EmptyState(props: EmptyStateProps) {
-  const [local, rest] = splitProps(props, [
-    'title',
-    'description',
-    'icon',
-    'action',
-    'headingLevel',
-    'class',
-  ]);
+  const rest = omit(props, 'title', 'description', 'icon', 'action', 'headingLevel', 'class');
   return (
     <div
       data-slot="empty-state"
       class={cn(
         'flex flex-col items-center gap-2 px-6 py-12 text-center text-balance text-foreground',
-        local.class,
+        props.class,
       )}
       {...rest}
     >
-      <Show when={local.icon}>
+      <Show when={props.icon}>
         <div
           data-slot="empty-state-icon"
           class="mb-2 text-5xl leading-none text-muted-foreground [&_svg:not([class*='size-'])]:size-12"
           aria-hidden="true"
         >
-          {local.icon}
+          {props.icon}
         </div>
       </Show>
-      <Dynamic component={`h${local.headingLevel ?? 2}`} class="m-0 text-xl font-semibold">
-        {local.title}
+      <Dynamic component={`h${props.headingLevel ?? 2}`} class="m-0 text-xl font-semibold">
+        {props.title}
       </Dynamic>
-      <Show when={local.description}>
-        <p class="m-0 max-w-[36ch] text-muted-foreground">{local.description}</p>
+      <Show when={props.description}>
+        <p class="m-0 max-w-[36ch] text-muted-foreground">{props.description}</p>
       </Show>
-      <Show when={local.action}>
-        <div class="mt-4">{local.action}</div>
+      <Show when={props.action}>
+        <div class="mt-4">{props.action}</div>
       </Show>
     </div>
   );

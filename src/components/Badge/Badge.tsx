@@ -4,7 +4,8 @@
  * plus success and warning.
  */
 import { cva, type VariantProps } from 'class-variance-authority';
-import { type JSX, splitProps } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { omit } from 'solid-js';
 import { cn } from '../../lib/utils';
 
 export const badgeVariants = cva(
@@ -28,12 +29,12 @@ export interface BadgeProps
   extends JSX.HTMLAttributes<HTMLSpanElement>, VariantProps<typeof badgeVariants> {}
 
 export function Badge(props: BadgeProps) {
-  const [local, rest] = splitProps(props, ['variant', 'class']);
+  const rest = omit(props, 'variant', 'class');
   return (
     <span
       data-slot="badge"
-      data-variant={local.variant ?? 'default'}
-      class={cn(badgeVariants({ variant: local.variant }), local.class)}
+      data-variant={props.variant ?? 'default'}
+      class={cn(badgeVariants({ variant: props.variant }), props.class)}
       {...rest}
     />
   );

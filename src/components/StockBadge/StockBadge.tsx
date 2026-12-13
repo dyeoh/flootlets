@@ -2,7 +2,7 @@
  * StockBadge: "In stock" or "Sold out" from a boolean, such as the `in_stock`
  * field gnerkulfloot's storefront API returns (exact counts stay private).
  */
-import { splitProps } from 'solid-js';
+import { omit } from 'solid-js';
 import { Badge, type BadgeProps } from '../Badge/Badge';
 
 export interface StockBadgeProps extends Omit<BadgeProps, 'variant' | 'children'> {
@@ -12,12 +12,12 @@ export interface StockBadgeProps extends Omit<BadgeProps, 'variant' | 'children'
 }
 
 export function StockBadge(props: StockBadgeProps) {
-  const [local, rest] = splitProps(props, ['inStock', 'labels']);
+  const rest = omit(props, 'inStock', 'labels');
   return (
-    <Badge variant={local.inStock ? 'success' : 'destructive'} {...rest}>
-      {local.inStock
-        ? (local.labels?.inStock ?? 'In stock')
-        : (local.labels?.soldOut ?? 'Sold out')}
+    <Badge variant={props.inStock ? 'success' : 'destructive'} {...rest}>
+      {props.inStock
+        ? (props.labels?.inStock ?? 'In stock')
+        : (props.labels?.soldOut ?? 'Sold out')}
     </Badge>
   );
 }

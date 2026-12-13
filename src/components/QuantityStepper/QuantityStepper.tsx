@@ -9,7 +9,7 @@
  * is only as wide as its content, so its box lines up with the stepper.
  */
 import * as KNumberField from '@kobalte/core/number-field';
-import { createSignal, Show, splitProps } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 import { MinusIcon, PlusIcon } from '../../lib/icons';
 import { cn } from '../../lib/utils';
 import {
@@ -41,67 +41,57 @@ export interface QuantityStepperProps extends FieldProps {
 }
 
 export function QuantityStepper(props: QuantityStepperProps) {
-  const [local] = splitProps(props, [
-    'value',
-    'defaultValue',
-    'onChange',
-    'min',
-    'max',
-    'step',
-    'size',
-    'labels',
-    'label',
-    'hideLabel',
-    'description',
-    'error',
-    'required',
-    'disabled',
-    'name',
-    'class',
-  ]);
   const [announcement, setAnnouncement] = createSignal('');
   let input: HTMLInputElement | undefined;
 
-  // Kobalte also reports the value it starts with (and re-reports it), so only
-  // a real change reaches onChange: a caller that writes it back on every call
-  // (a cart re-rendering its rows) would otherwise loop.
-  // eslint-disable-next-line solid/reactivity -- the starting value, read once
-  let current = local.value ?? local.defaultValue ?? local.min ?? 1;
-  const change = (value: number) => {
-    if (Number.isNaN(value) || value === (local.value ?? current)) return;
-    current = value;
-    local.onChange?.(value);
+  // The last value reported to the caller. Typing can ask for the value that
+  // is already there ("2" over 2), and a caller that writes every report back
+  // (a cart re-rendering its rows) must not be sent in a loop by it.
+  let reported: number | undefined;
+  /** The quantity showing now. Read from event handlers only, never while rendering. */
+  const shown = () => props.value ?? reported ?? props.defaultValue ?? props.min ?? 1;
+
+  // Kobalte's `onChange` fires when the visitor asks for another value (a
+  // button, a key, typing) and hands over a number from the buttons or the
+  // typed text. `onRawValueChange` is no use here: since Kobalte 2 it reports
+  // what is shown, which for a controlled value only moves once the caller has
+  // answered.
+  const change = (next: string | number) => {
+    const value = next === '' ? NaN : Number(next);
+    if (Number.isNaN(value) || value === shown()) return;
+    reported = value;
+    props.onChange?.(value);
     // Typing in the focused spinbutton is already announced; button presses aren't.
     if (typeof document !== 'undefined' && document.activeElement !== input) {
-      setAnnouncement(`${local.label}: ${value}`);
+      setAnnouncement(`${props.label}: ${value}`);
     }
   };
 
   return (
     <KNumberField.Root
       data-slot="quantity-stepper"
-      class={cn(fieldClass, 'group/stepper w-fit max-w-full', local.class)}
-      data-size={local.size ?? 'default'}
-      data-required={local.required ? '' : undefined}
-      // `value` is Kobalte's controlled prop (rawValue only reports); a default
+      class={cn(fieldClass, 'group/stepper w-fit max-w-full', props.class)}
+      data-size={props.size ?? 'default'}
+      data-required={props.required ? '' : undefined}
+      // `value` is Kobalte's controlled prop; a default
       // applies only when uncontrolled, or it would override the caller's value.
-      value={local.value}
-      defaultValue={local.value === undefined ? (local.defaultValue ?? local.min ?? 1) : undefined}
-      onRawValueChange={change}
-      minValue={local.min ?? 1}
-      maxValue={local.max}
-      step={local.step ?? 1}
+      value={props.value}
+      defaultValue={props.value === undefined ? (props.defaultValue ?? props.min ?? 1) : undefined}
+      onChange={change}
+      minValue={props.min ?? 1}
+      maxValue={props.max}
+      step={props.step ?? 1}
       format={false}
-      name={local.name}
-      required={local.required}
-      disabled={local.disabled}
-      validationState={validationState(local.error)}
+      name={props.name}
+      required={props.required}
+      disabled={props.disabled}
+      validationState={validationState(props.error)}
     >
-      <KNumberField.Label class={labelClass(local.hideLabel)}>{local.label}</KNumberField.Label>
+      <KNumberField.Label class={labelClass(props.hideLabel)}>{props.label}</KNumberField.Label>
       <div class="inline-flex w-fit items-stretch rounded-md border border-input bg-transparent shadow-xs focus-within:border-ring group-data-disabled/stepper:opacity-50 group-data-invalid/stepper:border-2 group-data-invalid/stepper:border-destructive dark:bg-input/30">
         <KNumberField.DecrementTrigger
           class={triggerClass}
-          aria-label={local.labels?.decrement ?? `Decrease ${local.label.toLowerCase()}`}
+          aria-label={props.labels?.decrement ?? `Decrease ${props.label.toLowerCase()}`}
         >
           <MinusIcon class="size-4" />
         </KNumberField.DecrementTrigger>
@@ -112,18 +102,18 @@ export function QuantityStepper(props: QuantityStepperProps) {
         />
         <KNumberField.IncrementTrigger
           class={triggerClass}
-          aria-label={local.labels?.increment ?? `Increase ${local.label.toLowerCase()}`}
+          aria-label={props.labels?.increment ?? `Increase ${props.label.toLowerCase()}`}
         >
           <PlusIcon class="size-4" />
         </KNumberField.IncrementTrigger>
       </div>
       <KNumberField.HiddenInput />
-      <Show when={local.description}>
+      <Show when={props.description}>
         <KNumberField.Description class={descriptionClass}>
-          {local.description}
+          {props.description}
         </KNumberField.Description>
       </Show>
-      <KNumberField.ErrorMessage class={errorClass}>{local.error}</KNumberField.ErrorMessage>
+      <KNumberField.ErrorMessage class={errorClass}>{props.error}</KNumberField.ErrorMessage>
       <span class="sr-only" aria-live="polite">
         {announcement()}
       </span>
