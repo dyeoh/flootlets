@@ -1,0 +1,104 @@
+---
+title: ActivityTerrain
+description: A heatmap of daily counts that tilts up into a 3D terrain you can turn.
+---
+
+import Example from '../../../components/Example.astro';
+import Ex from '../../../examples/ActivityTerrainExample';
+import src from '../../../examples/ActivityTerrainExample.tsx?raw';
+import Install from '../../../components/Install.astro';
+
+<Install items={['activity-terrain']} />
+
+<Example code={src}>
+  <Ex client:visible />
+</Example>
+
+One square per day, Monday to Sunday down and weeks across, as on a contribution graph. When it
+scrolls into view it tilts up and each day rises into a column as tall as its count. Use it to
+show how busy each day was: orders in a shop admin, sign-ups, messages.
+
+- **Hover or tap** a day to read it in the line under the title.
+- **Drag** to turn the terrain. Let go and it settles as Flat or Terrain, whichever it was
+  heading for. On touch screens a sideways drag turns it and an up-and-down drag scrolls the page.
+- **Tap** a column to send the wave out again from there.
+- **Flat / Terrain** switch between the heatmap and the terrain.
+
+`data` is one count per day, oldest first; `endDate` is the date of the last one. The first and
+last weeks are padded so every day sits on its own weekday.
+
+The design follows [kokonutui's Activity Terrain](https://kokonutui.com/docs/components/activity-terrain)
+(MIT); the implementation is flootlets' own.
+
+## Props
+
+| Prop           | Type                              |                                                                              |
+| -------------- | --------------------------------- | ---------------------------------------------------------------------------- |
+| `data`         | `number[]`                        | Required. One count per day, oldest first                                    |
+| `endDate`      | `string` (`YYYY-MM-DD`)           | Date of the last value. Default: today, in local time                        |
+| `title`        | `string`                          | Default "Activity"                                                           |
+| `unit`         | `{ one?, other, few?, many?, … }` | What is counted, by plural form. Default `{ one: 'order', other: 'orders' }` |
+| `locale`       | `string`                          | For dates, numbers and plurals, e.g. `en-MY`                                 |
+| `flat`         | `boolean`                         | Controlled view: `true` is the flat heatmap                                  |
+| `defaultFlat`  | `boolean`                         | Uncontrolled starting view. Default `false`                                  |
+| `onFlatChange` | `(flat: boolean) => void`         | The visitor picked a view, with a button or by dragging                      |
+| `labels`       | `Partial<ActivityTerrainLabels>`  | Translations, see below                                                      |
+| `class`        | `string`                          | Merged onto the card; other props are forwarded to it too                    |
+
+Pass `flat` with `onFlatChange` and your code owns the view: the component shows what `flat` says
+and only reports what the visitor asked for. Leave `flat` out and it keeps the state itself,
+starting from `defaultFlat`.
+
+`unit` holds the word for each plural form the locale has (`Intl.PluralRules`): English needs
+`one` and `other`, Malay only `other`, Polish `one`, `few`, `many` and `other`.
+
+`labels` translates the rest: `{ flat, terrain, view, less, more, hint, week, total: (count, unit,
+weeks) => …, day: (count, unit, date) => …, chart: (title) => …, caption: (title, unit) => … }`.
+
+When rendering on a server, pass `endDate` and `locale`: the server's "today" and language can
+differ from the visitor's.
+
+## Accessibility
+
+A canvas is a single opaque box to assistive technology, so the numbers are always available as
+text too:
+
+- the line under the title gives the total, or the day under the pointer or keyboard;
+- a visually hidden table holds every day, one row per week, with a caption;
+- the canvas is focusable and named ("Orders chart"). The **arrow keys** move day by day
+  (**Home** and **End** jump along the week row), and each day is announced through a polite live
+  region. It has `role="application"`, so screen readers hand it the arrow keys instead of using
+  them to browse;
+- Flat and Terrain are real buttons with `aria-pressed`;
+- colour is never the only signal: every level above "none" has at least 3:1 contrast against the
+  card in the light and dark themes, and the readout and table carry the exact counts;
+- with `prefers-reduced-motion: reduce` nothing animates: the terrain is simply there, and view
+  changes are instant.
+
+The canvas is an enhancement. The card, total, buttons, legend and table are server-rendered
+HTML, so they are there before JavaScript runs, and stay if a browser has no 2D canvas. The
+animation only runs while the canvas is on screen, the tab is visible and something is moving.
+
+## Theming
+
+Colours come from the theme: `--muted` for an empty day, `--primary` mixed into `--card` at 50%,
+65%, 80% and 100% for the four levels, `--success` for the active day and `--muted-foreground` for
+the labels. The canvas repaints when the theme changes (`class`, `data-theme` or `style` on
+`<html>`, or the system setting).
+
+| `data-slot`                | Part                                         |
+| -------------------------- | -------------------------------------------- |
+| `activity-terrain`         | The card; `data-view` is `flat` or `terrain` |
+| `activity-terrain-title`   | The title                                    |
+| `activity-terrain-readout` | The total, or the active day                 |
+| `activity-terrain-toggle`  | The Flat / Terrain buttons                   |
+| `activity-terrain-canvas`  | The canvas; its height is `h-72`             |
+| `activity-terrain-legend`  | Less … More                                  |
+| `activity-terrain-table`   | The visually hidden data table               |
+
+To change the canvas height, target the slot in your CSS:
+`[data-slot='activity-terrain-canvas'] { height: 24rem; }`.
+
+With the shadcn CLI the component arrives as three files (`activity-terrain.tsx`, and its pure
+helpers `activity-terrain-terrain.ts` and `activity-terrain-draw.ts`) plus `lib/motion.ts`, the
+spring and momentum maths.

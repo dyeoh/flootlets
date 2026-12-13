@@ -100,7 +100,11 @@ on hover that browsers don't add to buttons by default (in theme.css).
 
 - **One folder per component:** `src/components/Button/` holds `Button.tsx`
   (component and its `buttonVariants`) and `Button.test.tsx`. Export both from
-  `src/index.ts`, and add it to `registry.json`.
+  `src/index.ts`, and add it to `registry.json`. A component with pure helper
+  modules (`ActivityTerrain/terrain.ts`, `draw.ts`) lists them as further files
+  of the same registry item, main file first; they are copied in beside it as
+  `<item>-<file>.ts`. Helper modules export `const` functions: in a component
+  folder, `export function` is reserved for components (`tests/exports.test.ts`).
 - **Parts** carry `data-slot="<component>"` / `"<component>-<part>"`; variants and
   state are data attributes (`data-variant`, `data-size`, `data-loading`).
 - **Theme variables** use shadcn/ui's names (`--primary`, `--muted-foreground`,
@@ -120,6 +124,19 @@ on hover that browsers don't add to buttons by default (in theme.css).
 - **Browser-only code** (Kobalte parts that can't server-render, `window`, layout
   reads) runs in `onMount` or behind a mounted signal, so the server render and
   the first browser render match. See `Toaster`.
+
+### Motion
+
+- **Animation is an enhancement.** The content is complete and usable if the
+  animation never runs: no JavaScript, no canvas, or a hidden tab.
+- **`prefers-reduced-motion` is honoured:** CSS animations use `motion-reduce:`,
+  and scripted ones jump straight to their final state.
+- **Per-frame state lives outside signals:** a plain object advanced in one
+  `requestAnimationFrame` loop that stops when everything is at rest or off
+  screen. Signals are for what the DOM shows. See `ActivityTerrain`.
+- **Spring maths goes in `src/lib/motion.ts`:** pure functions (spring, decay,
+  rubber band, easing) with no framework, DOM or clock, so they are unit-tested
+  and survive a change of framework.
 
 ## 3. Accessibility checklist (every component)
 

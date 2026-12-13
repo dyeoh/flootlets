@@ -43,3 +43,8 @@ if (!Element.prototype.scrollTo) {
     if (typeof options === 'object' && options.left !== undefined) this.scrollLeft = options.left;
   } as Element['scrollTo'];
 }
+
+// jsdom has no canvas: getContext logs "not implemented" and returns nothing.
+// Return null quietly, as a browser without canvas support would; tests that
+// need a context stub their own.
+HTMLCanvasElement.prototype.getContext = (() => null) as HTMLCanvasElement['getContext'];

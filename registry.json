@@ -79,6 +79,41 @@
       ]
     },
     {
+      "name": "motion",
+      "type": "registry:lib",
+      "title": "Motion",
+      "description": "Pure spring, momentum, rubber-band and easing maths for hand-written animation.",
+      "files": [
+        {
+          "path": "src/lib/motion.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "activity-terrain",
+      "type": "registry:ui",
+      "title": "ActivityTerrain",
+      "description": "A heatmap of daily counts that tilts up into a 3D terrain you can turn; keyboard and screen-reader friendly.",
+      "files": [
+        {
+          "path": "src/components/ActivityTerrain/ActivityTerrain.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ActivityTerrain/terrain.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ActivityTerrain/draw.ts",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "docs": "https://dyeoh.github.io/flootlets/components/activity-terrain/"
+      }
+    },
+    {
       "name": "alert",
       "type": "registry:ui",
       "title": "Alert",

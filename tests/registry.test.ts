@@ -31,9 +31,32 @@ test('item names are unique, kebab-case and match their files', () => {
   expect(new Set(items.map((i) => i.name)).size).toBe(items.length);
   for (const item of items) {
     expect(item.name).toMatch(/^[a-z]+(-[a-z]+)*$/);
-    for (const file of item.files ?? [])
-      expect(file.path).toMatch(new RegExp(`/${item.name}\\.tsx?$`));
+    // The main file carries the item's name; any others add a suffix to it.
+    const [main, ...others] = item.files ?? [];
+    if (main) expect(main.path).toMatch(new RegExp(`/${item.name}\\.tsx?$`));
+    for (const file of others)
+      expect(file.path).toMatch(new RegExp(`/${item.name}-[a-z]+(-[a-z]+)*\\.tsx?$`));
   }
+  const paths = items.flatMap((item) => (item.files ?? []).map((file) => file.path));
+  expect(new Set(paths).size).toBe(paths.length);
+});
+
+test('a multi-file item keeps its files together and imports them by their registry names', () => {
+  const item = byName.get('activity-terrain')!;
+  expect(item.files!.map((file) => file.path)).toEqual([
+    'registry/flootlets/ui/activity-terrain.tsx',
+    'registry/flootlets/ui/activity-terrain-terrain.ts',
+    'registry/flootlets/ui/activity-terrain-draw.ts',
+  ]);
+  const [main, terrain, draw] = item.files!;
+  expect(main!.content).toContain("from '@/registry/flootlets/ui/activity-terrain-draw'");
+  expect(main!.content).toContain("from '@/registry/flootlets/ui/activity-terrain-terrain'");
+  expect(main!.content).toContain("from '@/registry/flootlets/lib/motion'");
+  expect(draw!.content).toContain("from '@/registry/flootlets/ui/activity-terrain-terrain'");
+  expect(terrain!.content).toContain("from '@/registry/flootlets/lib/motion'");
+  expect(item.registryDependencies).toEqual(
+    ['motion', 'theme', 'utils', 'visually-hidden'].map((name) => `${URL}/${name}.json`),
+  );
 });
 
 describe.each(items.filter((item) => item.files).map((item) => [item.name, item]))(
