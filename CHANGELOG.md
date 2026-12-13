@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.2.4](https://github.com/dyeoh/flootlets/compare/v0.2.3...v0.2.4) (2026-12-13)
+
+
+### Features
+
+* **activity-terrain:** add a heatmap that tilts into a 3D terrain ([#8](https://github.com/dyeoh/flootlets/issues/8)) ([c5351f5](https://github.com/dyeoh/flootlets/commit/c5351f5b3bcb08376b047da869745089be420e64))
+* implemented marquee ([#7](https://github.com/dyeoh/flootlets/issues/7)) ([10ba15d](https://github.com/dyeoh/flootlets/commit/10ba15d1e7baa2f470b66ef5f0134f64534d1b95))
+
+
+### Bug Fixes
+
+* **registry:** install the versions each component was tested against ([#9](https://github.com/dyeoh/flootlets/issues/9)) ([c984388](https://github.com/dyeoh/flootlets/commit/c984388e282496a4eafaf158a4ff3cf6e5bc8f5f))
+
 ## [0.2.3](https://github.com/dyeoh/flootlets/compare/v0.2.2...v0.2.3) (2026-10-15)
 
 
