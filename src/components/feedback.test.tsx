@@ -57,7 +57,8 @@ describe('Dialog', () => {
 
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(trigger).toHaveFocus();
+    // Kobalte 2 hands focus back just after the dialog has gone, not in the same tick.
+    await waitFor(() => expect(trigger).toHaveFocus());
   });
 
   test("opening from its trigger doesn't create computations outside a root", async () => {
@@ -67,7 +68,8 @@ describe('Dialog', () => {
     render(() => <Dialog title="Mark paid?" trigger={{ children: 'Mark as paid' }} />);
     await userEvent.click(screen.getByRole('button', { name: 'Mark as paid' }));
     await screen.findByRole('dialog', { name: 'Mark paid?' });
-    expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('outside a `createRoot`'));
+    // Solid 2 reports an unowned computation as a `[NO_OWNER_…]` diagnostic.
+    expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('NO_OWNER'));
     warn.mockRestore();
   });
 

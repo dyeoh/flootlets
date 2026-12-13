@@ -1,5 +1,5 @@
 // Form components render on the server (Astro) with their labels in place.
-import { renderToString } from 'solid-js/web';
+import { renderToString } from '@solidjs/web';
 import { expect, test } from 'vitest';
 import { Checkbox, QuantityStepper, RadioGroup, Select, TextArea, TextField } from '../src';
 

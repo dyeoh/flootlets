@@ -4,7 +4,7 @@
 // terrain looks like can only be checked in a real browser.
 import { fireEvent, render, screen, within } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
-import { createSignal } from 'solid-js';
+import { createSignal, flush } from 'solid-js';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { expectNoAxeViolations } from '../../test/axe';
 import { ActivityTerrain } from './ActivityTerrain';
@@ -86,6 +86,7 @@ describe('ActivityTerrain', () => {
     expect(screen.getByRole('button', { name: 'Flat' })).toHaveAttribute('aria-pressed', 'true');
 
     setFlat(false);
+    flush(); // signal writes reach the DOM on the next flush
     expect(terrain).toHaveAttribute('aria-pressed', 'true');
   });
 

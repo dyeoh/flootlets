@@ -181,7 +181,11 @@ describe('QuantityStepper', () => {
   test('announces changes made with the buttons', async () => {
     render(() => <QuantityStepper label="Quantity" defaultValue={1} />);
     await userEvent.click(screen.getByRole('button', { name: 'Increase quantity' }));
-    const live = document.querySelector('[aria-live="polite"]');
+    // Scoped to the stepper: Kobalte 2 keeps live regions of its own in <body>.
+    const live = screen
+      .getByRole('spinbutton', { name: 'Quantity' })
+      .closest('[data-slot="quantity-stepper"]')!
+      .querySelector('[aria-live="polite"]');
     expect(live).toHaveTextContent('Quantity: 2');
   });
 

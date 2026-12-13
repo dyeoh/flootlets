@@ -1,6 +1,6 @@
 // Shop components render on the server (Astro), links and all, before any JS.
 import { For } from 'solid-js';
-import { renderToString } from 'solid-js/web';
+import { renderToString } from '@solidjs/web';
 import { expect, test } from 'vitest';
 import { Carousel, Pagination, ProductCard, ProductImage, StockBadge } from '../src';
 

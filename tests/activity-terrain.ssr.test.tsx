@@ -1,7 +1,7 @@
 // ActivityTerrain on the server: the card, total, toggle, legend, an empty
 // canvas and the data table are all in the HTML, so the numbers are there
 // before (or without) any JavaScript. Nothing that needs a browser may run.
-import { renderToString } from 'solid-js/web';
+import { renderToString } from '@solidjs/web';
 import { expect, test } from 'vitest';
 import { ActivityTerrain } from '../src';
 

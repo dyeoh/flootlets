@@ -1,7 +1,7 @@
 // ProductImage, StockBadge, ProductCard, Carousel and Pagination.
 import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
-import { For } from 'solid-js';
+import { flush, For } from 'solid-js';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { expectNoAxeViolations } from '../test/axe';
 import { Button } from './Button/Button';
@@ -202,7 +202,16 @@ function simulateLayout() {
       geometry.scrollLeft = opts.left ?? 0;
     }) as HTMLElement['scrollTo'];
   };
-  return { geometry, attach, resize: () => resize() };
+  return {
+    geometry,
+    attach,
+    // A real observer callback is followed by Solid's own flush before the
+    // next paint; here the test asserts straight after, so flush by hand.
+    resize: () => {
+      resize();
+      flush();
+    },
+  };
 }
 
 describe('Carousel', () => {

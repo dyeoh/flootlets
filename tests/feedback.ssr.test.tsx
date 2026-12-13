@@ -1,6 +1,6 @@
 // Feedback components render on the server; dialogs render nothing until
 // opened, and the toaster mounts only in the browser.
-import { renderToString } from 'solid-js/web';
+import { renderToString } from '@solidjs/web';
 import { expect, test } from 'vitest';
 import { Alert, Dialog, EmptyState, Toaster } from '../src';
 
