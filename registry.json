@@ -95,6 +95,7 @@
       "type": "registry:ui",
       "title": "ActivityTerrain",
       "description": "A heatmap of daily counts that tilts up into a 3D terrain you can turn; keyboard and screen-reader friendly.",
+      "categories": ["data"],
       "files": [
         {
           "path": "src/components/ActivityTerrain/ActivityTerrain.tsx",
@@ -118,6 +119,7 @@
       "type": "registry:ui",
       "title": "Alert",
       "description": "An inline message about the page or a form; errors are announced at once.",
+      "categories": ["feedback"],
       "files": [
         {
           "path": "src/components/Alert/Alert.tsx",
@@ -133,6 +135,7 @@
       "type": "registry:ui",
       "title": "Badge",
       "description": "A short label such as New, Sale or Sold out.",
+      "categories": ["basics"],
       "files": [
         {
           "path": "src/components/Badge/Badge.tsx",
@@ -148,6 +151,7 @@
       "type": "registry:ui",
       "title": "Button",
       "description": "Actions, and links that look like buttons, with a loading state.",
+      "categories": ["basics"],
       "files": [
         {
           "path": "src/components/Button/Button.tsx",
@@ -163,6 +167,7 @@
       "type": "registry:ui",
       "title": "Carousel",
       "description": "A scroll-snap row of items that pages left and right, with arrows and dots.",
+      "categories": ["navigation"],
       "files": [
         {
           "path": "src/components/Carousel/Carousel.tsx",
@@ -178,6 +183,7 @@
       "type": "registry:ui",
       "title": "Checkbox",
       "description": "A labelled yes/no choice, built on Kobalte.",
+      "categories": ["forms"],
       "files": [
         {
           "path": "src/components/Checkbox/Checkbox.tsx",
@@ -193,6 +199,7 @@
       "type": "registry:ui",
       "title": "Dialog",
       "description": "A modal window for confirmations and focused tasks, built on Kobalte.",
+      "categories": ["feedback"],
       "files": [
         {
           "path": "src/components/Dialog/Dialog.tsx",
@@ -208,6 +215,7 @@
       "type": "registry:ui",
       "title": "EmptyState",
       "description": "What to show when there is nothing to show yet, with a way forward.",
+      "categories": ["feedback"],
       "files": [
         {
           "path": "src/components/EmptyState/EmptyState.tsx",
@@ -223,6 +231,7 @@
       "type": "registry:ui",
       "title": "Field",
       "description": "Props and classes shared by the form components.",
+      "categories": ["forms"],
       "files": [
         {
           "path": "src/components/Field/field.ts",
@@ -238,6 +247,7 @@
       "type": "registry:ui",
       "title": "Stack, Cluster & Grid",
       "description": "Layout helpers with gaps on the spacing scale.",
+      "categories": ["basics"],
       "files": [
         {
           "path": "src/components/Layout/Layout.tsx",
@@ -253,6 +263,7 @@
       "type": "registry:ui",
       "title": "Link",
       "description": "An inline text link; external links open safely in a new tab.",
+      "categories": ["basics"],
       "files": [
         {
           "path": "src/components/Link/Link.tsx",
@@ -268,6 +279,7 @@
       "type": "registry:ui",
       "title": "Marquee",
       "description": "A continuous scrolling strip of content.",
+      "categories": ["motion"],
       "files": [
         {
           "path": "src/components/Marquee/Marquee.tsx",
@@ -283,6 +295,7 @@
       "type": "registry:ui",
       "title": "Pagination",
       "description": "Page links or buttons, numbered or previous/next.",
+      "categories": ["navigation"],
       "files": [
         {
           "path": "src/components/Pagination/Pagination.tsx",
@@ -298,6 +311,7 @@
       "type": "registry:ui",
       "title": "Price",
       "description": "Money in minor units, formatted per currency, with sale prices.",
+      "categories": ["shop"],
       "files": [
         {
           "path": "src/components/Price/Price.tsx",
@@ -313,6 +327,7 @@
       "type": "registry:ui",
       "title": "ProductCard",
       "description": "A product in a grid or carousel, clickable as a whole.",
+      "categories": ["shop"],
       "files": [
         {
           "path": "src/components/ProductCard/ProductCard.tsx",
@@ -328,6 +343,7 @@
       "type": "registry:ui",
       "title": "ProductImage",
       "description": "A responsive product photo with a placeholder if it fails.",
+      "categories": ["shop"],
       "files": [
         {
           "path": "src/components/ProductImage/ProductImage.tsx",
@@ -343,6 +359,7 @@
       "type": "registry:ui",
       "title": "QuantityStepper",
       "description": "Choose how many, within the stock available, built on Kobalte.",
+      "categories": ["forms"],
       "files": [
         {
           "path": "src/components/QuantityStepper/QuantityStepper.tsx",
@@ -358,6 +375,7 @@
       "type": "registry:ui",
       "title": "RadioGroup",
       "description": "Pick one of a few visible options, built on Kobalte.",
+      "categories": ["forms"],
       "files": [
         {
           "path": "src/components/RadioGroup/RadioGroup.tsx",
@@ -373,6 +391,7 @@
       "type": "registry:ui",
       "title": "Select",
       "description": "Pick one option from a list, built on Kobalte.",
+      "categories": ["forms"],
       "files": [
         {
           "path": "src/components/Select/Select.tsx",
@@ -388,6 +407,7 @@
       "type": "registry:ui",
       "title": "Skeleton",
       "description": "A placeholder shape while content loads.",
+      "categories": ["feedback"],
       "files": [
         {
           "path": "src/components/Skeleton/Skeleton.tsx",
@@ -403,6 +423,7 @@
       "type": "registry:ui",
       "title": "Spinner",
       "description": "Shows that something is loading, announced as a status.",
+      "categories": ["feedback"],
       "files": [
         {
           "path": "src/components/Spinner/Spinner.tsx",
@@ -418,6 +439,7 @@
       "type": "registry:ui",
       "title": "StockBadge",
       "description": "In stock or Sold out, from the API's in_stock field.",
+      "categories": ["shop"],
       "files": [
         {
           "path": "src/components/StockBadge/StockBadge.tsx",
@@ -433,6 +455,7 @@
       "type": "registry:ui",
       "title": "TextField & TextArea",
       "description": "Labelled text inputs with help text and errors, built on Kobalte.",
+      "categories": ["forms"],
       "files": [
         {
           "path": "src/components/TextField/TextField.tsx",
@@ -448,6 +471,7 @@
       "type": "registry:ui",
       "title": "Toast",
       "description": "Short, temporary messages like Added to cart, built on Kobalte.",
+      "categories": ["feedback"],
       "files": [
         {
           "path": "src/components/Toast/Toast.tsx",
@@ -463,6 +487,7 @@
       "type": "registry:ui",
       "title": "VisuallyHidden",
       "description": "Text for screen readers only.",
+      "categories": ["basics"],
       "files": [
         {
           "path": "src/components/VisuallyHidden/VisuallyHidden.tsx",

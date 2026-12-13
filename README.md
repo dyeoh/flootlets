@@ -17,32 +17,65 @@ forms, dialogs, toasts), plus product, price and cart pieces for shops.
   [Kobalte](https://kobalte.dev/) for interactive pieces; every component is checked with axe.
 - **Light and dark** follow the visitor's system setting, or `.dark` / `data-theme="dark"`.
 
-> **Status:** all planned components are in: basics, forms, feedback and overlays, and shop
-> components. Pre-1.0, so props may still change between minor versions.
+> **Status:** the basics, forms, feedback and overlays, navigation and shop components are in;
+> data display and motion components are being added. Pre-1.0, so props may still change between minor versions.
 
 **Documentation and live examples: https://dyeoh.github.io/flootlets/**
 
 ## Components
 
-| Component                                                   | What it's for                                                                                                                                                |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Button`                                                    | Actions; with `href`, a link styled as a button. Variants `default`, `destructive`, `outline`, `secondary`, `ghost`, `link`; `loading` keeps focus and width |
-| `Link`                                                      | Inline text links; `external` opens a new tab safely and says so                                                                                             |
-| `Price`                                                     | Money as `{ amount, currency }` in minor units, with an optional struck-through `compareAt` price                                                            |
-| `Badge`                                                     | Short labels: `default`, `secondary`, `destructive`, `outline`, `success`, `warning`                                                                         |
-| `Spinner`, `Skeleton`                                       | Loading states                                                                                                                                               |
-| `Stack`, `Cluster`, `Grid`                                  | Layout: column, wrapping row, responsive grid (gaps from the spacing scale)                                                                                  |
-| `VisuallyHidden`                                            | Text for screen readers only                                                                                                                                 |
-| `TextField`, `TextArea`, `Select`, `Checkbox`, `RadioGroup` | Form controls with `label`, `description` and `error` wired for screen readers                                                                               |
-| `QuantityStepper`                                           | Choose a quantity within stock limits; arrow keys and typing work                                                                                            |
-| `Alert`                                                     | Inline messages (errors are announced straight away)                                                                                                         |
-| `toast()` + `Toaster`                                       | Short, temporary messages like "Added to cart"                                                                                                               |
-| `Dialog`                                                    | Modal confirmations with focus trapping and return                                                                                                           |
-| `EmptyState`                                                | An empty cart or no search results, with a way forward                                                                                                       |
-| `ProductCard`, `ProductImage`, `StockBadge`                 | Products in grids and carousels, with responsive `thumb`/`large` images                                                                                      |
-| `Carousel`                                                  | A row of items that pages left and right, built on scroll-snap                                                                                               |
-| `ActivityTerrain`                                           | Daily counts (orders per day) as a heatmap that tilts into a 3D terrain; readable by keyboard and screen reader                                              |
-| `Pagination`                                                | Page links (or buttons), numbered or "has more" style                                                                                                        |
+### Basics
+
+| Component                  | What it's for                                                                                                                                                |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Button`                   | Actions; with `href`, a link styled as a button. Variants `default`, `destructive`, `outline`, `secondary`, `ghost`, `link`; `loading` keeps focus and width |
+| `Link`                     | Inline text links; `external` opens a new tab safely and says so                                                                                             |
+| `Badge`                    | Short labels: `default`, `secondary`, `destructive`, `outline`, `success`, `warning`                                                                         |
+| `Stack`, `Cluster`, `Grid` | Layout: column, wrapping row, responsive grid (gaps from the spacing scale)                                                                                  |
+| `VisuallyHidden`           | Text for screen readers only                                                                                                                                 |
+
+### Forms
+
+| Component                                                   | What it's for                                                                  |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `TextField`, `TextArea`, `Select`, `Checkbox`, `RadioGroup` | Form controls with `label`, `description` and `error` wired for screen readers |
+| `QuantityStepper`                                           | Choose a quantity within stock limits; arrow keys and typing work              |
+
+### Feedback and overlays
+
+| Component             | What it's for                                          |
+| --------------------- | ------------------------------------------------------ |
+| `Alert`               | Inline messages (errors are announced straight away)   |
+| `toast()` + `Toaster` | Short, temporary messages like "Added to cart"         |
+| `Dialog`              | Modal confirmations with focus trapping and return     |
+| `Spinner`, `Skeleton` | Loading states                                         |
+| `EmptyState`          | An empty cart or no search results, with a way forward |
+
+### Navigation
+
+| Component    | What it's for                                                  |
+| ------------ | -------------------------------------------------------------- |
+| `Pagination` | Page links (or buttons), numbered or "has more" style          |
+| `Carousel`   | A row of items that pages left and right, built on scroll-snap |
+
+### Shop
+
+| Component                                   | What it's for                                                                                     |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `Price`                                     | Money as `{ amount, currency }` in minor units, with an optional struck-through `compareAt` price |
+| `ProductCard`, `ProductImage`, `StockBadge` | Products in grids and carousels, with responsive `thumb`/`large` images                           |
+
+### Data display
+
+| Component         | What it's for                                                                                                   |
+| ----------------- | --------------------------------------------------------------------------------------------------------------- |
+| `ActivityTerrain` | Daily counts (orders per day) as a heatmap that tilts into a 3D terrain; readable by keyboard and screen reader |
+
+### Motion
+
+| Component | What it's for                                                                                  |
+| --------- | ---------------------------------------------------------------------------------------------- |
+| `Marquee` | A continuously scrolling strip of content that can pause on hover and stops for reduced motion |
 
 Helpers: `formatMoney(money, locale)`, `currencyDigits(currency)`, `cn(...classes)`, and each
 component's class recipe (`buttonVariants`, `badgeVariants`…).

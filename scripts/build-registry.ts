@@ -30,6 +30,8 @@ interface SourceItem {
   type: 'registry:ui' | 'registry:lib' | 'registry:theme';
   title: string;
   description: string;
+  /** A component's group in the docs and README: an id from docs/sidebar.mjs. */
+  categories?: string[];
   files: SourceFile[];
   meta?: { docs?: string };
 }
@@ -112,6 +114,7 @@ export interface BuiltItem {
   type: string;
   title: string;
   description: string;
+  categories?: string[];
   dependencies?: string[];
   registryDependencies?: string[];
   files?: BuiltFile[];
@@ -183,6 +186,7 @@ function buildCodeItem(
     type: item.type,
     title: item.title,
     description: item.description,
+    ...(item.categories ? { categories: item.categories } : {}),
     ...(dependencies.size ? { dependencies: [...dependencies].sort() } : {}),
     ...(registryDependencies.size
       ? { registryDependencies: [...registryDependencies].sort() }

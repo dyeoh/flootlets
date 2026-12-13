@@ -3,7 +3,9 @@ import { fileURLToPath } from 'node:url';
 import solid from '@astrojs/solid-js';
 import starlight from '@astrojs/starlight';
 import tailwindcss from '@tailwindcss/vite';
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
+import { componentSidebar } from './sidebar.mjs';
 
 const repo = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 
@@ -38,7 +40,8 @@ export default defineConfig({
             { label: 'Accessibility', slug: 'accessibility' },
           ],
         },
-        { label: 'Components', items: [{ autogenerate: { directory: 'components' } }] },
+        // Grouped by each component's category in registry.json; see sidebar.mjs.
+        ...componentSidebar(JSON.parse(readFileSync(repo('registry.json'), 'utf8'))),
       ],
     }),
     solid(),
