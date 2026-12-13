@@ -55,7 +55,8 @@ describe.each(items.filter((item) => item.files).map((item) => [item.name, item]
         expect(dependency.startsWith(`${URL}/`)).toBe(true);
         expect(byName.has(dependency.slice(URL.length + 1).replace(/\.json$/, ''))).toBe(true);
       }
-      const packages = new Set(item.dependencies);
+      // Dependencies are `name@range`; the range starts at the last `@`.
+      const packages = new Set(item.dependencies?.map((d) => d.slice(0, d.lastIndexOf('@'))));
       for (const file of item.files!) {
         for (const [, specifier] of file.content.matchAll(/from '([^'.@][^']*|@[^/']+\/[^']+)'/g)) {
           if (specifier!.startsWith('@/') || specifier!.startsWith('solid-js')) continue;
@@ -64,6 +65,13 @@ describe.each(items.filter((item) => item.files).map((item) => [item.name, item]
             : specifier!.split('/')[0]!;
           expect(packages.has(name), `${item.name} imports ${name}`).toBe(true);
         }
+      }
+    });
+
+    test('pins every npm dependency to a version range', () => {
+      // A bare name installs the newest release, which broke Select when Kobalte 2 came out.
+      for (const dependency of item.dependencies ?? []) {
+        expect(dependency, item.name).toMatch(/^(@[^/@]+\/)?[^/@]+@[\^~]?\d/);
       }
     });
 

@@ -75,7 +75,9 @@ component's code in with `npx shadcn add <url>` and own it.
   source files. `scripts/build-registry.ts` builds `docs/public/r/*.json`,
   served from Pages. It rewrites relative imports to the paths the shadcn CLI
   maps to the app's aliases (`@/lib/utils`, `@/registry/flootlets/ui/x`), works
-  out npm and registry dependencies from the imports, adds a
+  out npm and registry dependencies from the imports (npm ones as `name@range`,
+  with the range from `package.json`, so a copied file never installs a newer
+  major than it was tested against), adds a
   `// flootlets <version>, <docs>` header after the imports (the CLI drops
   comments before them), and turns `theme.css` into a `registry:theme` item.
 - **Imports inside `src/` stay relative** (`../../lib/utils`, `../Button/Button`):

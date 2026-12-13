@@ -7,7 +7,8 @@
 // Imports between flootlets files are rewritten to the paths the shadcn CLI
 // maps to the app's own aliases (@/lib/utils, @/registry/flootlets/ui/x), and
 // npm and registry dependencies are worked out from those imports, so they
-// can't drift from the code. The theme item is built from src/styles/theme.css.
+// can't drift from the code. npm dependencies carry package.json's version
+// range, so a copied file installs what it was tested against. The theme item is built from src/styles/theme.css.
 //
 //   bun scripts/build-registry.ts [--url <base>] [--out <dir>]
 //
@@ -41,6 +42,26 @@ interface Registry {
 
 /** npm packages the app already has, or that come with every flootlets setup. */
 const PROVIDED = new Set(['solid-js', 'tailwindcss']);
+
+/**
+ * The version ranges flootlets itself is built and tested against, by package.
+ * Copied code gets the same ranges: a bare name would install whatever is
+ * newest, and a new major (Kobalte 2 needs Solid 2) breaks the copied file.
+ */
+function testedRanges(): Record<string, string> {
+  const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as {
+    dependencies?: Record<string, string>;
+    devDependencies?: Record<string, string>;
+  };
+  return { ...pkg.devDependencies, ...pkg.dependencies };
+}
+
+/** `name@range` for the shadcn CLI to install, e.g. `@kobalte/core@^0.13`. */
+function withRange(name: string, ranges: Record<string, string>): string {
+  const range = ranges[name];
+  if (!range) throw new Error(`${name} is imported but isn't in package.json, so it has no range`);
+  return `${name}@${range}`;
+}
 
 export function readRegistry(file = 'registry.json'): Registry {
   return JSON.parse(readFileSync(file, 'utf8')) as Registry;
@@ -110,6 +131,7 @@ function buildCodeItem(
   url: string,
   version: string,
 ): BuiltItem {
+  const ranges = testedRanges();
   const dependencies = new Set<string>();
   const registryDependencies = new Set<string>();
   // Every component needs the theme's colours and animations.
@@ -120,7 +142,7 @@ function buildCodeItem(
     const content = source.replace(IMPORT, (whole, keyword: string, specifier: string) => {
       if (!specifier.startsWith('.')) {
         const name = packageName(specifier);
-        if (!PROVIDED.has(name)) dependencies.add(name);
+        if (!PROVIDED.has(name)) dependencies.add(withRange(name, ranges));
         return whole;
       }
       const target = join(dirname(file.path), specifier);
