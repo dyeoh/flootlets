@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.5](https://github.com/dyeoh/flootlets/compare/v0.2.4...v0.2.5) (2026-12-13)
+
+
+### Documentation
+
+* **registry:** group components by category ([#11](https://github.com/dyeoh/flootlets/issues/11)) ([92bf6ac](https://github.com/dyeoh/flootlets/commit/92bf6ac090710fd7998e6ea38ae8614793876651))
+
 ## [0.2.4](https://github.com/dyeoh/flootlets/compare/v0.2.3...v0.2.4) (2026-12-13)
 
 
