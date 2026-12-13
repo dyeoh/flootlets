@@ -13,13 +13,13 @@ flootlets comes two ways, from the same source:
 - **Copied in with the shadcn CLI.** The component's code goes into your app, like shadcn/ui's,
   and from then on it's yours to change. Updates are yours to pull in too.
 
-Both need Tailwind CSS v4 (in Astro: `npx astro add tailwind`) and a Solid app or Astro with
-`@astrojs/solid-js`.
+Both need Tailwind CSS v4 (in Astro: `npx astro add tailwind`) and Solid 2: a Solid app, or
+Astro 7.5 or newer with `@astrojs/solid-js` 8 or newer.
 
 ## npm package
 
 ```sh
-bun add flootlets solid-js     # or: npm install / pnpm add
+bun add flootlets solid-js @solidjs/web     # or: npm install / pnpm add
 ```
 
 In your main CSS file, import the flootlets theme after Tailwind, and point Tailwind at the

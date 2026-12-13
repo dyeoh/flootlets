@@ -33,8 +33,10 @@ four things (see `package.json` exports):
 | `dist/types/`           | `tsc`                      | everyone (TypeScript)                                                                      |
 | `dist/theme.css`        | copied from `src/styles/`  | everyone: `@import 'flootlets/theme.css'` after Tailwind                                   |
 
-Dependencies (`solid-js`, `@kobalte/core`, `class-variance-authority`, `clsx`,
-`tailwind-merge`) are never bundled: apps provide one copy each. Tailwind itself
+Dependencies (`solid-js`, `@solidjs/web`, `@kobalte/core`,
+`class-variance-authority`, `clsx`, `tailwind-merge`) are never bundled: apps
+provide one copy each. flootlets needs Solid 2 (`solid-js` and `@solidjs/web`
+are peer dependencies) and builds on Kobalte 2. Tailwind itself
 runs in the app, which points `@source` at `node_modules/flootlets/dist` so the
 components' classes are generated.
 TypeScript is pinned to 5.9: TypeScript 7 (the native rewrite) has no JS API yet,
@@ -115,8 +117,13 @@ on hover that browsers don't add to buttons by default (in theme.css).
   nudged where it misses WCAG AA; restyling for a real site happens there.
 - **Icons** are the components in `src/lib/icons.tsx` (lucide's shapes), sized
   with `size-*` or the parent's `[&_svg]` rules.
-- **Props:** forward unknown props to the root element (`splitProps`), accept
-  `class`, and never require a wrapper div for styling.
+- **Props:** forward unknown props to the root element, accept `class`, and
+  never require a wrapper div for styling. `const rest = omit(props, 'class', …)`
+  gives what to forward; the props the component handles are read from `props`
+  itself (`props.class`), where they are used.
+- **Imports:** reactivity and control flow (`createSignal`, `Show`, `For`,
+  `omit`) come from `solid-js`; anything about the DOM (`JSX` types, `Dynamic`,
+  `Portal`, `render`, `renderToString`) from `@solidjs/web`.
 - **Money** is `{ amount, currency }` in minor units, the same shape the
   gnerkulfloot API returns. Format it with the shared helper, never by hand.
 - **Never hoist JSX into a shared constant** (`const ICON = <svg>…</svg>`). Solid
@@ -125,8 +132,36 @@ on hover that browsers don't add to buttons by default (in theme.css).
 - **Reactive props:** never pick between elements with an early `return` based on
   a prop (it runs once); use `<Show>`, `<Dynamic>` or JSX expressions.
 - **Browser-only code** (Kobalte parts that can't server-render, `window`, layout
-  reads) runs in `onMount` or behind a mounted signal, so the server render and
-  the first browser render match. See `Toaster`.
+  reads, observers) runs in `onSettled` or behind a mounted signal, so the
+  server render and the first browser render match. `onSettled` returns its
+  own cleanup. See `Toaster` and `Marquee`.
+
+### Solid 2
+
+Solid 2 is not Solid 1: read `node_modules/solid-js/CHEATSHEET.md` before
+writing reactive code. What matters most in this library:
+
+- **Signal writes are batched.** After `setX(1)`, `x()` still returns the old
+  value until the next microtask (or `flush()`). Code that measures and then
+  calculates in one go keeps the measurement in a plain variable as well as a
+  signal (see `Carousel`'s `measured`); an event handler that must read back
+  what it just caused calls `flush()` first (see `ActivityTerrain`).
+- **Effects have two parts:** `createEffect(() => what.it.reads(), (value) =>
+sideEffect(value))`. Create them in the component body, never inside
+  `onSettled` or a ref callback.
+- **Ref callbacks only receive the element.** They run before it is in the
+  page and can't register a cleanup: keep the element and do the work in
+  `onSettled`.
+- **Don't read props or signals at the top of a component body:** the value
+  never updates, and dev builds warn (`STRICT_READ_UNTRACKED`). Read them in
+  JSX, in a function, or in an event handler. A `default…` prop seeds local
+  state with `createSignal(() => props.defaultFlat ?? false)`.
+- **ARIA states are the strings `'true'` / `'false'`,** never booleans: a
+  boolean renders as a bare attribute (`aria-busy=""`), which means false.
+  The types reject it.
+- **Context:** `<Ctx value={…}>` is the provider; `createContext<T | null>(null)`
+  when a part should throw our own "render me inside <X>" message.
+- **Lists by count** use `<Repeat count={n}>`; `<For>` is for real items.
 
 ### Motion
 
@@ -162,6 +197,12 @@ on hover that browsers don't add to buttons by default (in theme.css).
   project): every component must render to HTML on the server, as in Astro.
 - The two projects have separate config files so their Solid compiler settings
   never mix.
+- The DOM only changes when Solid flushes. The test setup flushes after every
+  `fireEvent`, and `userEvent` awaits, so most tests need nothing. A test that
+  writes a signal itself, or calls a callback directly (a stubbed
+  `ResizeObserver`), calls `flush()` from `solid-js` before asserting.
+- Kobalte 2 keeps its own live regions in `<body>` and returns focus a moment
+  after a dialog closes: scope queries to the component and `waitFor` focus.
 - `tests/theme.test.ts` checks contrast, theme blocks and the Tailwind mapping
   (`bun run check:theme <file>` runs the contrast check on any theme);
   `tests/classes.test.ts` compiles every class the components use and fails on
