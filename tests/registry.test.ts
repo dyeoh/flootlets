@@ -5,6 +5,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
+import { CATEGORIES, componentSidebar } from '../docs/sidebar.mjs';
 import { buildRegistry, readRegistry } from '../scripts/build-registry';
 
 const URL = 'https://example.test/r';
@@ -25,6 +26,29 @@ test('every component and helper is a registry item', () => {
   for (const file of [...sources('src/components'), ...sources('src/lib')]) {
     expect(listed.has(file), `${file} is missing from registry.json`).toBe(true);
   }
+});
+
+test('every component has one category, and helpers have none', () => {
+  const ids = CATEGORIES.map((category) => category.id);
+  for (const item of registry.items) {
+    if (item.type !== 'registry:ui') {
+      expect(item.categories, item.name).toBeUndefined();
+      continue;
+    }
+    expect(item.categories, `${item.name} needs one category in registry.json`).toHaveLength(1);
+    expect(ids, `${item.name}: unknown category`).toContain(item.categories![0]);
+    expect(byName.get(item.name)!.categories).toEqual(item.categories);
+  }
+});
+
+test('every component docs page is in exactly one sidebar group', () => {
+  // The sidebar lists pages by hand (through registry.json), so a new page
+  // that no item points at would be built but unreachable from the menu.
+  const pages = readdirSync('docs/src/content/docs/components')
+    .map((file) => `components/${file.replace(/\.mdx$/, '')}`)
+    .sort();
+  const listed = componentSidebar(registry).flatMap((group) => group.items.map((i) => i.slug));
+  expect([...listed].sort()).toEqual(pages);
 });
 
 test('item names are unique, kebab-case and match their files', () => {

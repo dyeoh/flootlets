@@ -100,7 +100,10 @@ on hover that browsers don't add to buttons by default (in theme.css).
 
 - **One folder per component:** `src/components/Button/` holds `Button.tsx`
   (component and its `buttonVariants`) and `Button.test.tsx`. Export both from
-  `src/index.ts`, and add it to `registry.json`. A component with pure helper
+  `src/index.ts`, and add it to `registry.json`. Give its registry item one
+  category (`"categories": ["forms"]`): the ids and their order are in
+  `docs/sidebar.mjs`, which builds the docs sidebar from them, and the README
+  lists components under the same headings. A component with pure helper
   modules (`ActivityTerrain/terrain.ts`, `draw.ts`) lists them as further files
   of the same registry item, main file first; they are copied in beside it as
   `<item>-<file>.ts`. Helper modules export `const` functions: in a component
