@@ -3,6 +3,12 @@
  * and static sites, styled with Tailwind CSS v4 and shadcn/ui's conventions. Import components
  * from here, and "flootlets/theme.css" once after Tailwind in your CSS.
  */
+export {
+  ActivityTerrain,
+  type ActivityTerrainLabels,
+  type ActivityTerrainProps,
+  type ActivityTerrainUnit,
+} from './components/ActivityTerrain/ActivityTerrain';
 export { Alert, type AlertProps, alertVariants } from './components/Alert/Alert';
 export { Badge, type BadgeProps, badgeVariants } from './components/Badge/Badge';
 export {

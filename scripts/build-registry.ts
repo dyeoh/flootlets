@@ -72,17 +72,30 @@ function itemForPath(registry: Registry, path: string): SourceItem | undefined {
   return registry.items.find((item) => item.files.some((f) => resolve(f.path) === resolve(path)));
 }
 
+/**
+ * A file's name in the registry, without extension. An item's first file is
+ * its main one and takes the item's name (button, icons). Further files of a
+ * multi-file item sit beside it, prefixed with the item's name so they can't
+ * clash with another item's: activity-terrain-draw, activity-terrain-terrain.
+ */
+function targetName(item: SourceItem, file: SourceFile): string {
+  if (file === item.files[0]) return item.name;
+  const stem = basename(file.path).replace(/\.tsx?$/, '');
+  return `${item.name}-${stem.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase()}`;
+}
+
 /** Where a file lands in the registry: registry/flootlets/ui/button.tsx, registry/flootlets/lib/icons.tsx. */
 function targetPath(item: SourceItem, file: SourceFile): string {
   const ext = file.path.match(/\.tsx?$/)![0];
   const folder = item.type === 'registry:ui' ? 'ui' : 'lib';
-  return `registry/${REGISTRY}/${folder}/${item.name}${ext}`;
+  return `registry/${REGISTRY}/${folder}/${targetName(item, file)}${ext}`;
 }
 
-/** The import specifier the shadcn CLI rewrites to the app's alias for this item. */
-function specifierFor(item: SourceItem): string {
+/** The import specifier the shadcn CLI rewrites to the app's alias for this file. */
+function specifierFor(item: SourceItem, file: SourceFile): string {
   if (item.name === 'utils') return '@/lib/utils';
-  return `@/registry/${REGISTRY}/${item.type === 'registry:ui' ? 'ui' : 'lib'}/${item.name}`;
+  const folder = item.type === 'registry:ui' ? 'ui' : 'lib';
+  return `@/registry/${REGISTRY}/${folder}/${targetName(item, file)}`;
 }
 
 const IMPORT = /(from\s+|import\s+)'([^']+)'/g;
@@ -147,12 +160,14 @@ function buildCodeItem(
       }
       const target = join(dirname(file.path), specifier);
       const candidates = ['.ts', '.tsx'].map((ext) => target + ext);
-      const dependency = candidates.map((c) => itemForPath(registry, c)).find(Boolean);
-      if (!dependency) {
+      const path = candidates.find((c) => itemForPath(registry, c));
+      const dependency = path && itemForPath(registry, path);
+      if (!path || !dependency) {
         throw new Error(`${file.path}: '${specifier}' isn't a file of any registry item`);
       }
       if (dependency !== item) registryDependencies.add(`${url}/${dependency.name}.json`);
-      return `${keyword}'${specifierFor(dependency)}'`;
+      const imported = dependency.files.find((f) => resolve(f.path) === resolve(path))!;
+      return `${keyword}'${specifierFor(dependency, imported)}'`;
     });
     const docs = item.meta?.docs ?? `${PAGES}/`;
     return {

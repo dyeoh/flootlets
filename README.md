@@ -41,6 +41,7 @@ forms, dialogs, toasts), plus product, price and cart pieces for shops.
 | `EmptyState`                                                | An empty cart or no search results, with a way forward                                                                                                       |
 | `ProductCard`, `ProductImage`, `StockBadge`                 | Products in grids and carousels, with responsive `thumb`/`large` images                                                                                      |
 | `Carousel`                                                  | A row of items that pages left and right, built on scroll-snap                                                                                               |
+| `ActivityTerrain`                                           | Daily counts (orders per day) as a heatmap that tilts into a 3D terrain; readable by keyboard and screen reader                                              |
 | `Pagination`                                                | Page links (or buttons), numbered or "has more" style                                                                                                        |
 
 Helpers: `formatMoney(money, locale)`, `currencyDigits(currency)`, `cn(...classes)`, and each
