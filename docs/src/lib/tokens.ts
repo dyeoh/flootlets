@@ -1,8 +1,8 @@
 // Reads the theme variables for both themes straight from the library's
 // theme.css, with the same parser and contrast maths as `bun run check:theme`,
 // so the docs can never show stale values.
-import css from '../../../src/styles/theme.css?raw';
 import { contrast as ratio, parseColor, resolve, themes } from '../../../scripts/check-theme';
+import css from '../../../src/styles/theme.css?raw';
 
 const { light, dark } = themes(css);
 

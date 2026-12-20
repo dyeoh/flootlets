@@ -11,10 +11,13 @@
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "skipLibCheck": true,
+    // The lint config is plain JS (an app loads it from node_modules, where
+    // Node won't strip types); `// @ts-check` in each file type-checks it.
+    "allowJs": true,
     "noEmit": true,
     "types": ["vite/client", "@testing-library/jest-dom/vitest"]
   },
-  "include": ["src", "tests", "scripts", "*.config.ts"],
+  "include": ["src", "tests", "scripts", "eslint", "*.config.ts"],
   // The smoke-test app has its own tsconfig and only typechecks after the registry is installed.
   "exclude": ["tests/registry-smoke"]
 }

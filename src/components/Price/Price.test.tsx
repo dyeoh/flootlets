@@ -1,5 +1,6 @@
 import { render, screen } from '@solidjs/testing-library';
 import { describe, expect, test } from 'vitest';
+
 import { expectNoAxeViolations } from '../../test/axe';
 import { Price } from './Price';
 

@@ -2,11 +2,13 @@
  * Spinner: shows that something is loading. Announced to screen readers as a
  * status unless `decorative` (e.g. inside a button that already says so).
  */
-import { cva, type VariantProps } from 'class-variance-authority';
 import type { JSX } from '@solidjs/web';
+import { cva, type VariantProps } from 'class-variance-authority';
 import { omit, Show } from 'solid-js';
+
 import { cn } from '../../lib/utils';
 
+/** Spinner's classes by size. */
 export const spinnerVariants = cva('inline-flex shrink-0 align-middle', {
   variants: {
     size: { sm: 'size-4', default: 'size-5', lg: 'size-8' },
@@ -14,14 +16,28 @@ export const spinnerVariants = cva('inline-flex shrink-0 align-middle', {
   defaultVariants: { size: 'default' },
 });
 
+/** Props for {@link Spinner}; anything else goes to its `<span>`. */
 export interface SpinnerProps
   extends JSX.HTMLAttributes<HTMLSpanElement>, VariantProps<typeof spinnerVariants> {
-  /** Text announced to screen readers. Defaults to "Loading". */
+  /**
+   * Text announced to screen readers, such as "Loading products".
+   * @defaultValue `'Loading'`
+   */
   label?: string;
   /** Hide it from assistive technology when something else already announces the state. */
   decorative?: boolean;
 }
 
+/**
+ * Shows that something is loading, announced as a status. Make it
+ * `decorative` where something else already says so, as `Button`'s
+ * `loading` does.
+ *
+ * @example
+ * ```tsx
+ * <Spinner label="Loading products" />
+ * ```
+ */
 export function Spinner(props: SpinnerProps) {
   const rest = omit(props, 'label', 'size', 'decorative', 'class');
   return (

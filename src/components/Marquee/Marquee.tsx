@@ -7,11 +7,16 @@
  *
  * The animation pauses automatically when the user prefers reduced motion.
  */
-import { cva, type VariantProps } from 'class-variance-authority';
 import type { JSX } from '@solidjs/web';
+import { cva, type VariantProps } from 'class-variance-authority';
 import { createSignal, omit, onSettled, Repeat } from 'solid-js';
+
 import { cn } from '../../lib/utils';
 
+/**
+ * Marquee's classes by orientation and variant (`fade` masks the edges). Its
+ * gap comes from `--marquee-gap`, which {@link Marquee} sets from `gap`.
+ */
 export const marqueeVariants = cva('group relative flex gap-(--marquee-gap) overflow-hidden', {
   variants: {
     orientation: {
@@ -40,6 +45,7 @@ export const marqueeVariants = cva('group relative flex gap-(--marquee-gap) over
   defaultVariants: { orientation: 'horizontal', variant: 'default' },
 });
 
+/** Props for {@link Marquee}; anything else goes to its root `<div>`. */
 export interface MarqueeProps
   extends
     Omit<JSX.HTMLAttributes<HTMLDivElement>, 'children'>,
@@ -47,30 +53,48 @@ export interface MarqueeProps
   /** The content to scroll. Rendered `repeat` times to create a seamless loop. */
   children: JSX.Element;
   /**
-   * Scroll toward the start or the end of the axis.
-   * `false` (default): left for horizontal, up for vertical.
-   * `true`: right for horizontal, down for vertical.
+   * Scroll toward the end of the axis instead of the start: right instead of
+   * left when horizontal, down instead of up when vertical.
+   * @defaultValue `false`
    */
   reverse?: boolean;
   /**
-   * Scroll speed in pixels per second (default: 40). The content is measured in
-   * the browser, so the speed stays the same however long the content is.
+   * Scroll speed in pixels per second. The content is measured in the
+   * browser, so the speed stays the same however long the content is.
+   * @defaultValue `40`
    */
   speed?: number;
-  /** Pause the animation when the pointer hovers over the strip (default: false). */
+  /**
+   * Pause the animation while the pointer is over the strip, so a moving
+   * link can be clicked.
+   * @defaultValue `false`
+   */
   pauseOnHover?: boolean;
   /**
-   * Space between items, and between the end of the content and its next copy,
-   * as a CSS length (default: `'1rem'`).
+   * Space between items, and between the end of the content and its next
+   * copy, as a CSS length.
+   * @defaultValue `'1rem'`
    */
   gap?: string;
-  /** How many times to duplicate children to fill the strip (default: 2). Must be ≥ 2. */
+  /**
+   * How many copies of the children fill the strip; raise it when the content
+   * is narrower than the viewport. Values below 2 are treated as 2.
+   * @defaultValue `2`
+   */
   repeat?: number;
 }
 
 /**
  * A continuously scrolling strip. Vertical marquees need a height, from a sized
- * parent or `class` (`h-24`).
+ * parent or `class` (`h-24`). The animation stops for people who prefer
+ * reduced motion, and the copies are hidden from screen readers.
+ *
+ * @example
+ * ```tsx
+ * <Marquee variant="fade" pauseOnHover>
+ *   <For each={brands}>{(brand) => <img src={brand.logo} alt={brand.name} />}</For>
+ * </Marquee>
+ * ```
  */
 export function Marquee(props: MarqueeProps) {
   const rest = omit(

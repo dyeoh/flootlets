@@ -5,6 +5,7 @@
 import * as KTextField from '@kobalte/core/text-field';
 import type { JSX } from '@solidjs/web';
 import { type ComponentProps, omit, Show } from 'solid-js';
+
 import { cn } from '../../lib/utils';
 import {
   descriptionClass,
@@ -31,18 +32,40 @@ const FIELD_KEYS = [
 ] as const;
 
 interface TextValueProps {
+  /** The text, when you hold the state; pair it with `onChange`. */
   value?: string;
+  /** The starting text, when the field holds its own state. */
   defaultValue?: string;
+  /** Called with the whole text on every change (not with an event). */
   onChange?: (value: string) => void;
 }
 
+/**
+ * Props for {@link TextField}: the shared field props, plus any `<input>`
+ * attribute (`type`, `autocomplete`, `inputmode`…).
+ */
 export interface TextFieldProps
   extends
     FieldProps,
     TextValueProps,
     Omit<JSX.InputHTMLAttributes<HTMLInputElement>, keyof FieldProps | keyof TextValueProps> {}
 
-/** A single-line text input. Extra attributes (type, autocomplete, inputmode…) go to the <input>. */
+/**
+ * A labelled single-line text input. Attributes it doesn't handle itself
+ * (`type`, `autocomplete`, `inputmode`…) go to the `<input>`; the description
+ * and error are linked to it, and an error marks it invalid.
+ *
+ * @example
+ * ```tsx
+ * <TextField
+ *   label="Email"
+ *   type="email"
+ *   autocomplete="email"
+ *   error={errors().email}
+ *   onChange={setEmail}
+ * />
+ * ```
+ */
 export function TextField(props: TextFieldProps) {
   const input = omit(props, ...FIELD_KEYS);
   return (
@@ -74,6 +97,7 @@ export function TextField(props: TextFieldProps) {
   );
 }
 
+/** Props for {@link TextArea}: the shared field props, plus any `<textarea>` attribute. */
 export interface TextAreaProps
   extends
     FieldProps,
@@ -83,7 +107,14 @@ export interface TextAreaProps
   autoResize?: boolean;
 }
 
-/** A multi-line text input, e.g. order notes. */
+/**
+ * A labelled multi-line text input, such as for order notes.
+ *
+ * @example
+ * ```tsx
+ * <TextArea label="Order notes" name="notes" autoResize />
+ * ```
+ */
 export function TextArea(props: TextAreaProps) {
   const textarea = omit(props, ...FIELD_KEYS, 'autoResize');
   return (

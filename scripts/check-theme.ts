@@ -111,15 +111,15 @@ function oklchToRgb(L: number, C: number, H: number): [number, number, number] {
 /** Parses a CSS colour; undefined if the format isn't supported. */
 export function parseColor(value: string): Rgba | undefined {
   const v = value.trim().toLowerCase();
-  const hex = v.match(/^#([0-9a-f]{3,8})$/);
+  const hex = /^#([0-9a-f]{3,8})$/.exec(v);
   if (hex) {
     let digits = hex[1]!;
-    if (digits.length === 3 || digits.length === 4) digits = [...digits].map((d) => d + d).join('');
+    if (digits.length === 3 || digits.length === 4) digits = digits.replace(/./g, '$&$&');
     if (digits.length !== 6 && digits.length !== 8) return undefined;
     const c = [0, 2, 4, 6].map((i) => parseInt(digits.slice(i, i + 2) || 'ff', 16) / 255);
     return c as Rgba;
   }
-  const fn = v.match(/^(rgba?|hsla?|oklch)\((.*)\)$/);
+  const fn = /^(rgba?|hsla?|oklch)\((.*)\)$/.exec(v);
   if (fn) {
     const { parts, a } = args(fn[2]!);
     const [x = '0', y = '0', z = '0', legacyAlpha] = parts;
@@ -138,7 +138,7 @@ export function parseColor(value: string): Rgba | undefined {
     return [...oklchToRgb(number(x), number(y, 0.4), H), alpha(a)];
   }
   // shadcn v3 themes store bare HSL triples ("222.2 84% 4.9%") and wrap them in hsl() later.
-  const bare = v.match(/^([\d.]+)\s+([\d.]+%)\s+([\d.]+%)$/);
+  const bare = /^([\d.]+)\s+([\d.]+%)\s+([\d.]+%)$/.exec(v);
   if (bare) return [...hslToRgb(parseFloat(bare[1]!), number(bare[2]!), number(bare[3]!)), 1];
   return undefined;
 }

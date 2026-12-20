@@ -4,7 +4,7 @@ import { expect } from 'vitest';
 
 /**
  * Fails the test on any axe violation. Colour contrast is skipped because
- * jsdom can't compute colours; tests/tokens.test.ts checks every token pair.
+ * jsdom can't compute colours; tests/theme.test.ts checks every theme pair.
  */
 export async function expectNoAxeViolations(container: Element): Promise<void> {
   const result = await axe.run(container, { rules: { 'color-contrast': { enabled: false } } });

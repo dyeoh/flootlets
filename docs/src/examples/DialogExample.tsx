@@ -1,5 +1,5 @@
-import { createSignal } from 'solid-js';
 import { Button, Dialog } from 'flootlets';
+import { createSignal } from 'solid-js';
 
 export default function DialogExample() {
   const [open, setOpen] = createSignal(false);

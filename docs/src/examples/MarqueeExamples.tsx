@@ -8,7 +8,7 @@ export function MarqueeHorizontal() {
       pauseOnHover
       speed={30}
       gap="3rem"
-      class="text-muted-foreground text-sm font-bold"
+      class="text-sm font-bold text-muted-foreground"
     >
       <span>KIRIN ICHIBAN</span>
       <span>GUINNESS</span>

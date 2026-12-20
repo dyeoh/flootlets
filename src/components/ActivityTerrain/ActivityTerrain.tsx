@@ -35,6 +35,7 @@ import {
   omit,
   onSettled,
 } from 'solid-js';
+
 import {
   clamp,
   glide,
@@ -123,6 +124,7 @@ const DEFAULT_LABELS: ActivityTerrainLabels = {
 
 const DEFAULT_UNIT: ActivityTerrainUnit = { one: 'order', other: 'orders' };
 
+/** Props for {@link ActivityTerrain}; anything else goes to its root `<div>`. */
 export interface ActivityTerrainProps extends Omit<
   JSX.HTMLAttributes<HTMLDivElement>,
   'title' | 'children'
@@ -130,20 +132,33 @@ export interface ActivityTerrainProps extends Omit<
   /** One count per day, oldest first. Negative and non-numeric values count as 0. */
   data: readonly number[];
   /**
-   * The date of the last value, as `YYYY-MM-DD`. Defaults to today in local
-   * time; pass it when rendering on a server, whose "today" may differ from
-   * the visitor's.
+   * The date of the last value, as `YYYY-MM-DD`. Pass it when rendering on a
+   * server, whose "today" may differ from the visitor's.
+   * @defaultValue today, in local time
    */
   endDate?: string;
-  /** Heading of the card. Default "Activity". */
+  /**
+   * Heading of the card.
+   * @defaultValue `'Activity'`
+   */
   title?: string;
-  /** What is counted, singular and plural. Default `{ one: 'order', other: 'orders' }`. */
+  /**
+   * What is counted, singular and plural.
+   * @defaultValue `{ one: 'order', other: 'orders' }`
+   */
   unit?: ActivityTerrainUnit;
-  /** BCP 47 locale for dates, numbers and plurals, e.g. "en-MY". Defaults to the runtime's. */
+  /**
+   * BCP 47 locale for dates, numbers and plurals, such as `'en-MY'`.
+   * @defaultValue the runtime's locale
+   */
   locale?: string;
   /** Controlled view: true shows the flat heatmap, false the terrain. Use with `onFlatChange`. */
   flat?: boolean;
-  /** Uncontrolled starting view. Default false: the terrain rises when scrolled into view. */
+  /**
+   * Uncontrolled starting view. When false, the terrain rises when scrolled
+   * into view.
+   * @defaultValue `false`
+   */
   defaultFlat?: boolean;
   /** Called when the visitor picks a view, with a button or by dragging the terrain flat or up. */
   onFlatChange?: (flat: boolean) => void;
@@ -355,14 +370,27 @@ function onMediaChange(query: MediaQueryList | undefined, listener: () => void):
     query.addEventListener('change', listener);
     return () => query.removeEventListener('change', listener);
   }
+  /* eslint-disable @typescript-eslint/no-deprecated -- Safari before 14 has only
+     addListener/removeListener; this branch exists for exactly those browsers. */
   query.addListener?.(listener);
   return () => query.removeListener?.(listener);
+  /* eslint-enable @typescript-eslint/no-deprecated -- end of the Safari fallback */
 }
 
 /**
  * A heatmap of daily counts that rises into a 3D terrain. The canvas is an
  * enhancement: the total, each day (by hover, tap or arrow keys) and a hidden
  * data table carry the same numbers as text.
+ *
+ * @example
+ * ```tsx
+ * <ActivityTerrain
+ *   data={ordersPerDay}
+ *   endDate="2026-12-20"
+ *   title="Orders"
+ *   locale="en-MY"
+ * />
+ * ```
  */
 export function ActivityTerrain(props: ActivityTerrainProps) {
   const rest = omit(
@@ -670,7 +698,7 @@ export function ActivityTerrain(props: ActivityTerrainProps) {
     };
 
     const onPointerEnd = (event: PointerEvent) => {
-      if (!press || event.pointerId !== press.id) return;
+      if (event.pointerId !== press?.id) return;
       const released = press;
       press = null;
       setDragging(false);
@@ -842,6 +870,7 @@ export function ActivityTerrain(props: ActivityTerrainProps) {
       */}
       <canvas
         ref={canvas}
+        // eslint-disable-next-line jsx-a11y-x/no-interactive-element-to-noninteractive-role -- the focusable canvas handles its own arrow keys; role="application" is how screen readers learn to pass them through (see above)
         role="application"
         tabindex="0"
         aria-label={labels().chart(title())}

@@ -2,7 +2,9 @@
 // describe the same colours, those colours are visible on the card in both
 // themes, and a frame is painted back to front.
 import { readFileSync } from 'node:fs';
+
 import { describe, expect, test, vi } from 'vitest';
+
 import { contrast, parseColor, resolve, themes, UI } from '../../../scripts/check-theme';
 import {
   drawFrame,

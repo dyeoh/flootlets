@@ -15,8 +15,9 @@
  * product name, not a card full of nested links. Actions sit above it, so
  * their own buttons still work. Presentational only: it fetches nothing.
  */
+import { dynamic, type JSX } from '@solidjs/web';
 import { omit } from 'solid-js';
-import { Dynamic, type JSX } from '@solidjs/web';
+
 import { cn } from '../../lib/utils';
 import { Price, type PriceProps } from '../Price/Price';
 import {
@@ -27,6 +28,7 @@ import {
   type ProductImageProps,
 } from '../ProductImage/ProductImage';
 
+/** Props for {@link ProductCard}'s root: anything an `<article>` takes. */
 export type ProductCardProps = JSX.HTMLAttributes<HTMLElement>;
 
 function Root(props: ProductCardProps) {
@@ -46,7 +48,9 @@ function Root(props: ProductCardProps) {
   );
 }
 
+/** Props for `ProductCard.Image`: {@link ProductImage}'s, with `urls` and `alt` optional. */
 export interface ProductCardImageProps extends Omit<ProductImageProps, 'alt' | 'urls'> {
+  /** The photo's sizes; `null` or missing shows an empty placeholder, so the grid still lines up. */
   urls?: ImageUrls | null;
   /** Usually leave empty: the title next to it already names the product. */
   alt?: string;
@@ -76,18 +80,22 @@ function Image(props: ProductCardImageProps) {
   );
 }
 
+/** Props for `ProductCard.Title`; anything else goes to its heading. */
 export interface ProductCardTitleProps extends JSX.HTMLAttributes<HTMLHeadingElement> {
   /** The product page. The whole card links here. */
   href: string;
-  /** Heading level, to fit the page outline. Default 3. */
+  /**
+   * Heading level, to fit the page outline.
+   * @defaultValue `3`
+   */
   level?: 2 | 3 | 4;
 }
 
 function Title(props: ProductCardTitleProps) {
   const rest = omit(props, 'href', 'level', 'class', 'children');
+  const Heading = dynamic(() => `h${props.level ?? 3}` as const);
   return (
-    <Dynamic
-      component={`h${props.level ?? 3}`}
+    <Heading
       data-slot="product-card-title"
       class={cn('m-0 text-base leading-tight font-semibold', props.class)}
       {...rest}
@@ -100,7 +108,7 @@ function Title(props: ProductCardTitleProps) {
       >
         {props.children}
       </a>
-    </Dynamic>
+    </Heading>
   );
 }
 
@@ -136,4 +144,21 @@ function Actions(props: JSX.HTMLAttributes<HTMLDivElement>) {
   );
 }
 
+/**
+ * A product in a grid or carousel. Compound, so shops arrange the parts they
+ * need. The whole card is clickable through the title's link, while screen
+ * readers hear one link named after the product; `Actions` stay clickable
+ * above it.
+ *
+ * @example
+ * ```tsx
+ * <ProductCard>
+ *   <ProductCard.Image urls={p.thumbnail} />
+ *   <ProductCard.Badges><StockBadge inStock={p.in_stock} /></ProductCard.Badges>
+ *   <ProductCard.Title href={`/products/${p.slug}`}>{p.name}</ProductCard.Title>
+ *   <ProductCard.Price amount={p.price_from} compareAt={p.compare_at} locale="en-MY" />
+ *   <ProductCard.Actions><Button>Add to cart</Button></ProductCard.Actions>
+ * </ProductCard>
+ * ```
+ */
 export const ProductCard = Object.assign(Root, { Image, Title, Price: CardPrice, Badges, Actions });

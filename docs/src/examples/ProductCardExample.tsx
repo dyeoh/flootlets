@@ -1,5 +1,6 @@
-import { For, Show } from 'solid-js';
 import { Badge, Button, Grid, ProductCard, StockBadge, toast, Toaster } from 'flootlets';
+import { For, Show } from 'solid-js';
+
 import { placeholder, products } from './placeholder';
 
 export default function ProductCardExample() {

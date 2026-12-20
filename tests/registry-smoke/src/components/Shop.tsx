@@ -1,5 +1,6 @@
 // Interactive parts, hydrated as an island: Select and Carousel from the registry.
 import { For } from 'solid-js';
+
 import { Carousel } from '@/components/ui/carousel';
 import { Select } from '@/components/ui/select';
 

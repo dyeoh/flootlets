@@ -8,9 +8,10 @@
  * an Alert for that.
  */
 import * as KToast from '@kobalte/core/toast';
-import { cva, type VariantProps } from 'class-variance-authority';
 import type { JSX } from '@solidjs/web';
+import { cva, type VariantProps } from 'class-variance-authority';
 import { createSignal, onSettled, Show } from 'solid-js';
+
 import { closeButtonClass } from '../../lib/classes';
 import { XIcon } from '../../lib/icons';
 
@@ -30,18 +31,40 @@ export const toastVariants = cva(
   },
 );
 
+/** What {@link toast} shows, and for how long. */
 export interface ToastOptions extends VariantProps<typeof toastVariants> {
+  /** The message, read out when the toast appears: "Added to cart". */
   title: string;
+  /** A second line with detail: "Kuih Lapis × 2". */
   description?: string;
-  /** Milliseconds before it hides. Defaults to the Toaster's duration. */
+  /**
+   * Milliseconds before it hides.
+   * @defaultValue the {@link Toaster}'s `duration`
+   */
   duration?: number;
-  /** Stay until closed. */
+  /** Stay until closed, for something the user must act on. */
   persistent?: boolean;
-  /** Close button label, for translation. */
+  /**
+   * Label of the × close button, for translation.
+   * @defaultValue `'Close'`
+   */
   closeLabel?: string;
 }
 
-/** Shows a toast and returns its id (for toast.dismiss). Needs a <Toaster /> on the page. */
+/**
+ * Shows a toast: a short, announced message that hides by itself. Needs one
+ * {@link Toaster} on the page.
+ *
+ * @returns The toast's id, for `toast.dismiss(id)`.
+ *
+ * @example
+ * ```tsx
+ * const id = toast({ title: 'Saving…', persistent: true });
+ * await save();
+ * toast.dismiss(id);
+ * toast({ title: 'Saved', variant: 'success' });
+ * ```
+ */
 export function toast(options: ToastOptions): number {
   return KToast.toaster.show((props) => (
     <KToast.Root
@@ -72,18 +95,40 @@ toast.dismiss = (id: number) => KToast.toaster.dismiss(id);
 /** Hides every toast. */
 toast.clear = () => KToast.toaster.clear();
 
+/** Props for {@link Toaster}. */
 export interface ToasterProps {
-  /** Milliseconds a toast stays visible. Default 5000. */
+  /**
+   * Milliseconds a toast stays visible.
+   * @defaultValue `5000`
+   */
   duration?: number;
-  /** How many toasts show at once; the rest queue. Default 3. */
+  /**
+   * How many toasts show at once; the rest queue.
+   * @defaultValue `3`
+   */
   limit?: number;
-  /** Name of the region, read by screen readers. */
+  /**
+   * Name of the region, read by screen readers.
+   * @defaultValue `'Notifications'`
+   */
   label?: string;
+  /**
+   * Not rendered: toasts come only from {@link toast}. Accepted so existing
+   * callers keep compiling.
+   */
   children?: JSX.Element;
 }
 
 /**
  * Where toasts appear. Render exactly one, near the end of the page.
+ *
+ * @example
+ * ```tsx
+ * <body>
+ *   <App />
+ *   <Toaster label="Notifikasi" />
+ * </body>
+ * ```
  *
  * It mounts only in the browser: Kobalte's toast region can't render on the
  * server, and toasts only ever come from interactions anyway. Server and first

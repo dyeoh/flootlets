@@ -5,11 +5,12 @@
  * Pass the same `locale` everywhere the price renders (server and browser);
  * see formatMoney.
  */
-import { cva, type VariantProps } from 'class-variance-authority';
 import type { JSX } from '@solidjs/web';
+import { cva, type VariantProps } from 'class-variance-authority';
 import { omit, Show } from 'solid-js';
-import { cn } from '../../lib/utils';
+
 import { formatMoney, type Money } from '../../lib/money';
+import { cn } from '../../lib/utils';
 
 /** The current price; a sale turns it the destructive colour. */
 export const priceVariants = cva('font-semibold in-data-sale:text-destructive', {
@@ -19,23 +20,54 @@ export const priceVariants = cva('font-semibold in-data-sale:text-destructive', 
   defaultVariants: { size: 'default' },
 });
 
+/** Props for {@link Price}; anything else goes to its root `<span>`. */
 export interface PriceProps
   extends JSX.HTMLAttributes<HTMLSpanElement>, VariantProps<typeof priceVariants> {
+  /** The price to pay, in minor units, as the API returns it. */
   amount: Money;
-  /** The original price, shown struck through when higher than `amount`. */
+  /**
+   * The original price, shown struck through when it is higher than `amount`
+   * in the same currency; otherwise ignored.
+   */
   compareAt?: Money | null;
-  /** BCP 47 locale, e.g. "en-MY". Defaults to "en". */
+  /**
+   * BCP 47 locale, such as `'en-MY'`. Pass the same one on the server and in
+   * the browser, or hydration breaks.
+   * @defaultValue `'en'`
+   */
   locale?: string;
-  /** Screen-reader labels, for translation. */
-  labels?: { current?: string; original?: string };
+  /**
+   * What screen readers hear before each price in a sale, for translation.
+   * @defaultValue `{ current: 'Sale price', original: 'Original price' }`
+   */
+  labels?: {
+    /** Before the sale price. */
+    current?: string;
+    /** Before the struck-through original price. */
+    original?: string;
+  };
 }
 
+/**
+ * A price from minor-unit money. In a sale the original price is struck
+ * through and both are labelled, since a strike-through is silent to screen
+ * readers.
+ *
+ * @example
+ * ```tsx
+ * <Price
+ *   amount={{ amount: 2500, currency: 'MYR' }}
+ *   compareAt={{ amount: 3500, currency: 'MYR' }}
+ *   locale="en-MY"
+ * />
+ * ```
+ */
 export function Price(props: PriceProps) {
   const rest = omit(props, 'amount', 'compareAt', 'locale', 'size', 'labels', 'class');
   // Only a genuinely higher price in the same currency counts as a discount.
   const was = () => {
     const c = props.compareAt;
-    return c && c.currency === props.amount.currency && c.amount > props.amount.amount ? c : null;
+    return c?.currency === props.amount.currency && c.amount > props.amount.amount ? c : null;
   };
   return (
     <span

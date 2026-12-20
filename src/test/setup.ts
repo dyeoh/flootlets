@@ -1,8 +1,9 @@
 // Shared setup for the `dom` test project.
-import { afterEach } from 'vitest';
-import { cleanup, configure } from '@solidjs/testing-library';
 import '@testing-library/jest-dom/vitest';
+
+import { cleanup, configure } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
+import { afterEach } from 'vitest';
 
 afterEach(() => cleanup());
 
@@ -12,7 +13,7 @@ afterEach(() => cleanup());
 // (React Testing Library does the same with `act`). Tests that write a signal
 // themselves still call `flush()` or wait.
 configure({
-  eventWrapper: (fire) => {
+  eventWrapper: (fire: () => unknown) => {
     const result = fire();
     flush();
     return result;
@@ -41,7 +42,7 @@ window.scrollTo = () => {};
 if (!Element.prototype.scrollTo) {
   Element.prototype.scrollTo = function (this: Element, options?: ScrollToOptions | number) {
     if (typeof options === 'object' && options.left !== undefined) this.scrollLeft = options.left;
-  } as Element['scrollTo'];
+  };
 }
 
 // jsdom has no canvas: getContext logs "not implemented" and returns nothing.

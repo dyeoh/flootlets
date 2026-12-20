@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, test } from 'vitest';
+
 import { toast, Toaster } from './Toast';
 
 describe('Toast', () => {

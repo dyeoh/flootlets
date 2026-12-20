@@ -25,6 +25,9 @@ no `totalPages` it shows Previous, "Page N" and Next.
 The current page is marked `aria-current="page"` and isn't a link, since there's nowhere to go.
 Previous and Next carry `rel="prev"` / `rel="next"`.
 
+Parts: `data-slot="pagination"` (the `<nav>`), `pagination-item` (each `<li>`), `pagination-link`
+(each link or button) and `pagination-ellipsis`.
+
 | Prop           | Type                                      |                                            |
 | -------------- | ----------------------------------------- | ------------------------------------------ |
 | `page`         | `number`                                  | Current page, from 1                       |

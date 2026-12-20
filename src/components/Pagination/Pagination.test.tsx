@@ -1,8 +1,9 @@
 import { render, screen } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test, vi } from 'vitest';
+
 import { expectNoAxeViolations } from '../../test/axe';
-import { Pagination, pageWindow } from './Pagination';
+import { pageWindow, Pagination } from './Pagination';
 
 describe('Pagination', () => {
   test('page window: current ±1, widened at the ends', () => {
@@ -53,6 +54,18 @@ describe('Pagination', () => {
       <Pagination page={1} totalPages={1} href={(p) => `?page=${p}`} />
     ));
     expect(container).toBeEmptyDOMElement();
+  });
+
+  test('every part carries a data-slot, for styling from CSS', () => {
+    render(() => <Pagination page={5} totalPages={10} href={(p) => `?page=${p}`} />);
+    const nav = screen.getByRole('navigation', { name: 'Pagination' });
+    expect(nav).toHaveAttribute('data-slot', 'pagination');
+    for (const li of nav.querySelectorAll('li')) {
+      expect(li.dataset.slot).toMatch(/^pagination-(item|ellipsis)$/);
+    }
+    for (const link of nav.querySelectorAll('a')) {
+      expect(link).toHaveAttribute('data-slot', 'pagination-link');
+    }
   });
 
   test('has no accessibility violations', async () => {

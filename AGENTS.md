@@ -27,6 +27,7 @@ flootlets/
 │       ├── examples/    live examples; each page renders them and shows their ?raw code
 │       ├── lib/         helpers for the pages (theme tokens)
 │       └── styles/      Tailwind entry and docs-only CSS
+├── eslint/              the shared lint standard (base.js), its local rules and their tests
 ├── scripts/             build and maintenance scripts: bun scripts/<name>.ts
 ├── src/                 the package source; everything but src/test ships
 │   ├── components/      one folder per component family
@@ -110,10 +111,10 @@ well, so components follow it: anyone who knows shadcn can restyle flootlets.
   `secondary`, `ghost`, `link`; `default`, `sm`, `lg`, `icon`), plus `success`
   and `warning` where a status is needed. Each cva config is exported
   (`buttonVariants`), as in shadcn.
-- **Colours are only theme variables** (`bg-primary`, `text-muted-foreground`),
-  never Tailwind palette colours (`bg-red-600`) or raw values, so themes work.
-  `src/styles/theme.css` defines them and maps them into Tailwind with
-  `@theme inline`; dark mode is `.dark`, `data-theme="dark"`, or the system.
+- **Colours are only theme variables** (`bg-primary`), so themes work; lint
+  rejects palette colours and raw values. `src/styles/theme.css` defines them
+  and maps them into Tailwind with `@theme inline`; dark mode is `.dark`,
+  `data-theme="dark"`, or the system.
 - **State styles use Tailwind's variants** on Kobalte's and our data attributes
   (`data-highlighted:`, `data-expanded:`, `aria-invalid:`, `in-data-loading:`),
   and every part carries a `data-slot` (shadcn v4) for CSS targeting.
@@ -121,8 +122,7 @@ well, so components follow it: anyone who knows shadcn can restyle flootlets.
   `--ring`), not shadcn's translucent ring, which is below 3:1. Don't add
   `outline-none` to focusable elements.
 - **Write class names whole.** Tailwind finds classes by scanning source text,
-  so `bg-${variant}` never works; `tests/classes.test.ts` fails on any class
-  that generates no CSS.
+  so `bg-${variant}` never works.
 
 ### shadcn registry, from the same source
 
@@ -156,6 +156,44 @@ on hover that browsers don't add to buttons by default (in theme.css).
 
 ## 2. Conventions
 
+### Code rules and what enforces them
+
+`bun run lint` runs the shared standard in `eslint/base.js` (with this repo's
+paths in `eslint.config.js`) and fails on any warning. It first runs
+`bun run docs:types` (`astro sync`), because the docs site's `astro:content`
+types are generated into the git-ignored `docs/.astro/`: without them the
+type-aware rules see unresolved types, so lint would pass on a machine that
+happened to have built the docs and fail on a fresh clone or in CI. Each rule below is
+checked by a tool, so the prose after the table only covers what no tool can.
+`eslint/base.js` says why each rule is on, and why the ones left off are off.
+
+| Rule                                                                                     | Enforced by                                                                     | Configured in                                      |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------- |
+| No `any`, no `@ts-ignore`, no unawaited promises, exhaustive `switch`, type-only imports | typescript-eslint strict + stylistic, type-aware                                | `eslint/base.js` (`flootlets/typescript`)          |
+| Solid 2 APIs only (`@solidjs/web`, not `solid-js/web`), reactivity used correctly        | eslint-plugin-solid's Solid 2 rule set (`solid/removed-api`, `solid/imports`…)  | `eslint/base.js` (`flootlets/solid`)               |
+| ARIA states are the strings `'true'` / `'false'`                                         | `@solidjs/web`'s JSX types, and `solid/no-boolean-enumerated-attribute`         | `tsconfig.json`, `eslint/base.js`                  |
+| Labels, roles, alt text, keyboard support in JSX                                         | eslint-plugin-jsx-a11y-x (strict, plus four more rules)                         | `eslint/base.js` (`flootlets/a11y`)                |
+| A component's root element has a `data-slot`                                             | local rule `flootlets/require-data-slot`                                        | `eslint/rules/require-data-slot.js`                |
+| No `window`, `document`, `matchMedia`… while rendering (server-render first)             | local rule `flootlets/no-render-time-browser-globals`                           | `eslint/rules/no-render-time-browser-globals.js`   |
+| No default exports in components                                                         | `import-x/no-default-export`                                                    | `eslint/base.js` (`flootlets/layering/components`) |
+| `src/lib` never imports components; shipped code never imports docs, tests or helpers    | `no-restricted-imports`                                                         | `eslint/base.js` (`flootlets/layering/*`)          |
+| One import order, each module imported once, no import cycles                            | eslint-plugin-simple-import-sort, `import-x/no-duplicates`, `import-x/no-cycle` | `eslint/base.js` (`flootlets/imports`)             |
+| Shipped code imports only `dependencies` and `peerDependencies`                          | `import-x/no-extraneous-dependencies`                                           | `eslint/base.js` (`flootlets/imports`)             |
+| Colours are theme variables, never palette or raw colours                                | better-tailwindcss `no-restricted-classes`                                      | `eslint/base.js` (`RAW_COLOURS`)                   |
+| Classes exist in Tailwind and the theme, don't conflict, are in Tailwind's order         | better-tailwindcss; `tests/classes.test.ts` for strings it can't see            | `eslint/base.js` (`flootlets/tailwind`)            |
+| PascalCase component files and folders, kebab-case everything else                       | eslint-plugin-check-file                                                        | `eslint/base.js` (`flootlets/naming`)              |
+| Where each file goes, no barrels, the layout map is current                              | `tests/structure.test.ts`                                                       | `scripts/print-tree.ts` (the map's notes)          |
+| Every export and every prop of a `*Props` interface has a TSDoc comment                  | eslint-plugin-jsdoc `require-jsdoc`, eslint-plugin-tsdoc `syntax`               | `eslint/base.js` (`flootlets/docs`)                |
+| No `test.only` / `.skip`, no `console.log` in `src`                                      | `no-restricted-properties`, `no-console`                                        | `eslint/base.js` (`flootlets/tests`, `/console`)   |
+| Every `eslint-disable` says why                                                          | `@eslint-community/eslint-comments/require-description`                         | `eslint/base.js` (`flootlets/eslint-comments`)     |
+| Formatting                                                                               | Prettier (`prettier --check` in `bun run lint`)                                 | `.prettierrc.json`                                 |
+
+An `eslint-disable` comment is for a place where the rule is wrong, and its
+description says why (`-- KDialog.Root renders no element`). Don't switch a
+rule off for a whole file or folder to get past it.
+
+### Conventions no tool checks
+
 - **A new component** (its folder as in [Where things are](#where-things-are),
   the component and its `buttonVariants` in `Button.tsx`): export both from
   `src/index.ts`, and add it to `registry.json`. Give its registry item one
@@ -166,7 +204,8 @@ on hover that browsers don't add to buttons by default (in theme.css).
   of the same registry item, main file first; they are copied in beside it as
   `<item>-<file>.ts`. Helper modules export `const` functions: in a component
   folder, `export function` is reserved for components (`tests/exports.test.ts`).
-- **Parts** carry `data-slot="<component>"` / `"<component>-<part>"`; variants and
+- **Parts** carry `data-slot="<component>"` / `"<component>-<part>"` (lint
+  checks each component's root; name the inner parts too); variants and
   state are data attributes (`data-variant`, `data-size`, `data-loading`).
 - **Theme variables** use shadcn/ui's names (`--primary`, `--muted-foreground`,
   `--radius`), in `src/styles/theme.css`. The values are shadcn's neutral theme,
@@ -177,20 +216,18 @@ on hover that browsers don't add to buttons by default (in theme.css).
   never require a wrapper div for styling. `const rest = omit(props, 'class', …)`
   gives what to forward; the props the component handles are read from `props`
   itself (`props.class`), where they are used.
-- **Imports:** reactivity and control flow (`createSignal`, `Show`, `For`,
-  `omit`) come from `solid-js`; anything about the DOM (`JSX` types, `Dynamic`,
-  `Portal`, `render`, `renderToString`) from `@solidjs/web`.
 - **Money** is `{ amount, currency }` in minor units, the same shape the
   gnerkulfloot API returns. Format it with the shared helper, never by hand.
 - **Never hoist JSX into a shared constant** (`const ICON = <svg>…</svg>`). Solid
   JSX creates real DOM nodes, so rendering one constant in two places _moves_
   the node and leaves the first place empty. Make it a component (`<CheckIcon />`).
 - **Reactive props:** never pick between elements with an early `return` based on
-  a prop (it runs once); use `<Show>`, `<Dynamic>` or JSX expressions.
-- **Browser-only code** (Kobalte parts that can't server-render, `window`, layout
-  reads, observers) runs in `onSettled` or behind a mounted signal, so the
-  server render and the first browser render match. `onSettled` returns its
-  own cleanup. See `Toaster` and `Marquee`.
+  a prop (it runs once); use `<Show>`, `dynamic()` or JSX expressions.
+- **Browser-only code** (Kobalte parts that can't server-render, layout reads,
+  observers) runs in `onSettled` or behind a mounted signal, so the server
+  render and the first browser render match; lint catches browser globals
+  read while rendering, not helpers that read them for you. `onSettled`
+  returns its own cleanup. See `Toaster` and `Marquee`.
 
 ### Solid 2
 
@@ -214,7 +251,6 @@ sideEffect(value))`. Create them in the component body, never inside
   state with `createSignal(() => props.defaultFlat ?? false)`.
 - **ARIA states are the strings `'true'` / `'false'`,** never booleans: a
   boolean renders as a bare attribute (`aria-busy=""`), which means false.
-  The types reject it.
 - **Context:** `<Ctx value={…}>` is the provider; `createContext<T | null>(null)`
   when a part should throw our own "render me inside <X>" message.
 - **Lists by count** use `<Repeat count={n}>`; `<For>` is for real items.
@@ -268,8 +304,8 @@ sideEffect(value))`. Create them in the component body, never inside
   the top of this file.
 - Regression tests for browser-only bugs (like the Carousel's) simulate the
   geometry jsdom lacks. Check such a test fails with the fix removed.
-- `bun run lint` fails on any warning: eslint-plugin-solid's warnings are real
-  reactivity bugs.
+- `eslint/rules/*.test.ts` run each local lint rule through ESLint's
+  RuleTester, in the `eslint` project (plain Node).
 
 ## 5. Documentation site
 
@@ -291,13 +327,45 @@ sideEffect(value))`. Create them in the component body, never inside
   plus Tailwind's preflight in the lowest layer, since the components expect it.
 - Starlight's theme picker sets `data-theme` on `<html>`, which the theme already follows.
 
-## 6. Doc style
+## 6. Comments and docs
 
-- A short comment block at the top of each component file: what it is and when
-  to use it.
-- JSDoc on every exported component and prop: what it does and why, not how.
-- Comments explain intent and invariants, not the code line by line.
+- **Comments say why**, not what: the decision, the browser bug, the
+  invariant a reader would otherwise break. A comment that restates the next
+  line goes.
+- **TSDoc on every export and prop** says how to use it: what it is for, what
+  the caller must know, `@defaultValue` for an optional prop with a default,
+  `@example` for every component and wherever usage isn't obvious, and
+  `@param` / `@returns` only when they add something the types don't say.
+  Lint requires the comment and checks its syntax; whether it helps is review's job.
+- **A short block comment at the top of each component file**: what it is,
+  when to use it, and the decisions behind it.
 - Changes to behaviour or props update the docs page in the same commit.
+
+````tsx
+/** Props for {@link QuantityStepper}: the shared field props, plus the number's. */
+export interface QuantityStepperProps extends FieldProps {
+  /**
+   * Lowest allowed quantity. Removing an item is a separate action, so it
+   * doesn't go to 0 unless you say so.
+   * @defaultValue `1`
+   */
+  min?: number;
+}
+
+/**
+ * A number with − and + buttons, for quantities. It behaves as a native
+ * spinbutton, stays within `min` and `max`, and announces changes.
+ *
+ * @example
+ * ```tsx
+ * <QuantityStepper label="Quantity" value={line.qty} max={line.stock} onChange={setQty} />
+ * ```
+ */
+export function QuantityStepper(props: QuantityStepperProps) {
+````
+
+Lint rules (`eslint/rules/*.js`) and scripts document themselves the same
+way, in JSDoc: what the rule reports, why, and an example of each side.
 
 ## 7. Commits
 

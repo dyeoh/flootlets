@@ -15,6 +15,7 @@
 // --url defaults to the Pages site; the smoke test points it at a local server.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
+
 import { collect, rules, themes } from './check-theme';
 
 const REGISTRY = 'flootlets';
@@ -88,7 +89,7 @@ function targetName(item: SourceItem, file: SourceFile): string {
 
 /** Where a file lands in the registry: registry/flootlets/ui/button.tsx, registry/flootlets/lib/icons.tsx. */
 function targetPath(item: SourceItem, file: SourceFile): string {
-  const ext = file.path.match(/\.tsx?$/)![0];
+  const ext = /\.tsx?$/.exec(file.path)![0];
   const folder = item.type === 'registry:ui' ? 'ui' : 'lib';
   return `registry/${REGISTRY}/${folder}/${targetName(item, file)}${ext}`;
 }
@@ -135,9 +136,10 @@ function packageName(specifier: string): string {
  * the shadcn CLI drops comments that come before the first import.
  */
 function withHeader(content: string, header: string): string {
-  const opening = content.match(/^\/\*[\s\S]*?\*\/\n/)?.[0] ?? '';
+  const opening = /^\/\*[\s\S]*?\*\/\n/.exec(content)?.[0] ?? '';
   const rest = content.slice(opening.length);
-  const imports = rest.match(/^(?:import[\s\S]*?from '[^']+';\n)*/)?.[0] ?? '';
+  // Blank lines may separate groups of imports (packages, then relative ones).
+  const imports = /^(?:\n*import[\s\S]*?from '[^']+';\n)*/.exec(rest)?.[0] ?? '';
   return `${imports}${imports ? '\n' : ''}${header}\n${opening}${rest.slice(imports.length).replace(/^\n/, '')}`;
 }
 

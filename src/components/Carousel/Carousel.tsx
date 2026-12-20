@@ -19,6 +19,7 @@
  */
 import type { JSX } from '@solidjs/web';
 import { createContext, createSignal, For, omit, onSettled, Show, useContext } from 'solid-js';
+
 import { ChevronLeftIcon, ChevronRightIcon } from '../../lib/icons';
 import { cn } from '../../lib/utils';
 import { buttonVariants } from '../Button/Button';
@@ -26,9 +27,9 @@ import { buttonVariants } from '../Button/Button';
 interface CarouselLabels {
   previous: string;
   next: string;
-  /** e.g. (page) => `Go to page ${page}` */
+  /** For example `(page) => 'Go to page ' + page`. */
   page: (page: number) => string;
-  /** e.g. (index, total) => `${index} of ${total}` */
+  /** For example `(index, total) => index + ' of ' + total`. */
   slide: (index: number, total: number) => string;
   pages: string;
 }
@@ -76,6 +77,7 @@ interface TrackLayout {
 /** How long to wait after the last scroll event before treating our own smooth scroll as settled. */
 const SETTLE_FALLBACK_MS = 150;
 
+/** Props for {@link Carousel}'s root; anything else goes to its `<section>`. */
 export interface CarouselProps extends JSX.HTMLAttributes<HTMLElement> {
   /** Names the carousel for screen readers, e.g. "Recommended for you". */
   label: string;
@@ -261,17 +263,19 @@ function Content(props: JSX.HTMLAttributes<HTMLDivElement>) {
       ref={track}
       data-slot="carousel-content"
       class={cn(
-        'flex snap-x snap-mandatory gap-(--gap) overflow-x-auto overscroll-x-contain [scrollbar-width:none] [--gap:calc(var(--spacing)*3)] [--per-page:1] sm:[--per-page:2] min-[56rem]:[--per-page:3] min-[72rem]:[--per-page:4] [&::-webkit-scrollbar]:hidden',
+        'flex snap-x snap-mandatory [scrollbar-width:none] gap-(--gap) overflow-x-auto overscroll-x-contain [--gap:calc(var(--spacing)*3)] [--per-page:1] sm:[--per-page:2] min-[56rem]:[--per-page:3] min-[72rem]:[--per-page:4] [&::-webkit-scrollbar]:hidden',
         props.class,
       )}
+      // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex -- a scrolling region must take focus, or keyboard users can't scroll it (axe: scrollable-region-focusable)
       tabindex="0"
       {...rest}
     />
   );
 }
 
+/** Props for `Carousel.Item`, one slide; anything else goes to its `<div>`. */
 export interface CarouselItemProps extends JSX.HTMLAttributes<HTMLDivElement> {
-  /** Position in the list, from <For>'s index; used for the "3 of 8" label. */
+  /** Position in the list, from `<For>`'s index; used for the "3 of 8" label. */
   index: number;
 }
 
@@ -373,4 +377,27 @@ function Dots(props: JSX.HTMLAttributes<HTMLDivElement>) {
   );
 }
 
+/**
+ * A row of items that pages left and right, by swipe, trackpad, keyboard or
+ * its buttons. Compose the parts you want: `Content` is the scrolling track,
+ * each `Item` a slide, and `Previous`, `Next` and `Dots` the controls.
+ *
+ * @example
+ * ```tsx
+ * <Carousel label="Recommended for you" itemCount={products.length}>
+ *   <Carousel.Content>
+ *     <For each={products}>
+ *       {(product, i) => (
+ *         <Carousel.Item index={i()}>
+ *           <ProductCard>…</ProductCard>
+ *         </Carousel.Item>
+ *       )}
+ *     </For>
+ *   </Carousel.Content>
+ *   <Carousel.Previous />
+ *   <Carousel.Next />
+ *   <Carousel.Dots />
+ * </Carousel>
+ * ```
+ */
 export const Carousel = Object.assign(Root, { Content, Item, Previous, Next, Dots });

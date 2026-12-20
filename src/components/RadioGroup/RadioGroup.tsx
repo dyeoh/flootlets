@@ -4,6 +4,7 @@
  */
 import * as KRadioGroup from '@kobalte/core/radio-group';
 import { For, Show } from 'solid-js';
+
 import { cn } from '../../lib/utils';
 import {
   descriptionClass,
@@ -14,21 +15,52 @@ import {
   validationState,
 } from '../Field/field';
 
+/** One choice in a {@link RadioGroup}. */
 export interface RadioOption {
+  /** What the form submits and `onChange` reports when this is picked. */
   value: string;
+  /** What the user reads, and the radio's accessible name. */
   label: string;
+  /** A line under the label, read out with it: "Pos Laju, 2–4 days". */
   description?: string;
+  /** Shown but can't be picked, such as a sold-out size. */
   disabled?: boolean;
 }
 
+/** Props for {@link RadioGroup}: the shared field props, plus the choices. */
 export interface RadioGroupProps extends FieldProps {
+  /** The choices, in order. */
   options: RadioOption[];
+  /** The picked value, when you hold the state; pair it with `onChange`. */
   value?: string;
+  /** The value picked at first, when the group holds its own state. */
   defaultValue?: string;
+  /** Called with the value the user picks. */
   onChange?: (value: string) => void;
+  /**
+   * How the choices are laid out; arrow keys move between them either way.
+   * @defaultValue `'vertical'`
+   */
   orientation?: 'vertical' | 'horizontal';
 }
 
+/**
+ * One choice from a few, all visible at once. The group is labelled, arrow
+ * keys move between choices, and the value submits with a form. For a long
+ * list, use `Select`.
+ *
+ * @example
+ * ```tsx
+ * <RadioGroup
+ *   label="How do you want it?"
+ *   options={[
+ *     { value: 'delivery', label: 'Delivery', description: 'Pos Laju, 2–4 days' },
+ *     { value: 'pickup', label: 'Pickup' },
+ *   ]}
+ *   defaultValue="delivery"
+ * />
+ * ```
+ */
 export function RadioGroup(props: RadioGroupProps) {
   return (
     <KRadioGroup.Root

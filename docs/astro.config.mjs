@@ -1,10 +1,12 @@
 // @ts-check
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+
 import solid from '@astrojs/solid-js';
 import starlight from '@astrojs/starlight';
 import tailwindcss from '@tailwindcss/vite';
-import { readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
+
 import { componentSidebar } from './sidebar.mjs';
 
 const repo = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));

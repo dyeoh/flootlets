@@ -4,6 +4,7 @@
  */
 import * as KCheckbox from '@kobalte/core/checkbox';
 import { Show } from 'solid-js';
+
 import { CheckIcon } from '../../lib/icons';
 import { cn } from '../../lib/utils';
 import {
@@ -14,14 +15,31 @@ import {
   validationState,
 } from '../Field/field';
 
+/** Props for {@link Checkbox}: the shared field props, minus `hideLabel`. */
 export interface CheckboxProps extends Omit<FieldProps, 'hideLabel'> {
+  /** Whether it is checked, when you hold the state; pair it with `onChange`. */
   checked?: boolean;
+  /** Whether it starts checked, when the checkbox holds its own state. */
   defaultChecked?: boolean;
+  /** Called with the new state each time the user toggles it. */
   onChange?: (checked: boolean) => void;
-  /** Value submitted with the form when checked. Defaults to "on". */
+  /**
+   * Value submitted with the form when checked, as a native checkbox does.
+   * @defaultValue `'on'`
+   */
   value?: string;
 }
 
+/**
+ * A labelled yes/no choice. Clicking the label toggles it, an `error` is
+ * announced with it, and a hidden native `<input>` submits it with a form.
+ * The label is always visible: a checkbox without one is a guess.
+ *
+ * @example
+ * ```tsx
+ * <Checkbox label="Send me offers" name="offers" onChange={setOffers} />
+ * ```
+ */
 export function Checkbox(props: CheckboxProps) {
   return (
     <KCheckbox.Root

@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
 import { flush, For } from 'solid-js';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+
 import { expectNoAxeViolations } from '../../test/axe';
 import { Carousel } from './Carousel';
 
@@ -61,7 +62,7 @@ describe('Carousel', () => {
   );
   const dots = () => screen.getAllByRole('button', { name: /Go to page/ });
   const currentDot = () => dots().findIndex((d) => d.getAttribute('aria-current') === 'true') + 1;
-  const track = () => document.querySelector('[data-slot=carousel-content]') as HTMLElement;
+  const track = () => document.querySelector<HTMLElement>('[data-slot=carousel-content]')!;
 
   afterEach(() => vi.unstubAllGlobals());
 
@@ -123,7 +124,7 @@ describe('Carousel', () => {
     expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
   });
 
-  test('a resize resyncs the current page, not just the page count', async () => {
+  test('a resize resyncs the current page, not just the page count', () => {
     const layout = simulateLayout();
     render(carousel);
     layout.attach(track());
@@ -138,7 +139,7 @@ describe('Carousel', () => {
     expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
   });
 
-  test('scroll events from our own smooth scroll do not move the dots (iOS flicker)', async () => {
+  test('scroll events from our own smooth scroll do not move the dots (iOS flicker)', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame'] });
     try {
       const layout = simulateLayout();

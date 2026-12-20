@@ -4,6 +4,7 @@
 // flootlets theme, and fails on any that generates no CSS.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+
 import { compile } from '@tailwindcss/node';
 import { expect, test } from 'vitest';
 
@@ -11,7 +12,7 @@ function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((entry) => {
     const path = join(dir, entry);
     if (statSync(path).isDirectory()) return sources(path);
-    return /\.tsx?$/.test(path) && !/\.test\./.test(path) ? [path] : [];
+    return /\.tsx?$/.test(path) && !path.includes('.test.') ? [path] : [];
   });
 }
 

@@ -3,14 +3,15 @@
  * (responsive columns). Gaps are steps on Tailwind's spacing scale; a gap-*
  * class passed in `class` overrides them.
  */
-import { cva, type VariantProps } from 'class-variance-authority';
 import type { JSX } from '@solidjs/web';
+import { cva, type VariantProps } from 'class-variance-authority';
 import { omit } from 'solid-js';
-import { cn } from '../../lib/utils';
+
 import { type Space, space } from '../../lib/space';
+import { cn } from '../../lib/utils';
 
 interface GapProps {
-  /** Spacing step between children: gap={4} is Tailwind's gap-4 (1rem). */
+  /** Spacing step between children: `gap={4}` is Tailwind's `gap-4` (1rem). */
   gap?: Space;
 }
 
@@ -19,16 +20,37 @@ const style = (vars: JSX.CSSProperties, own: JSX.HTMLAttributes<HTMLDivElement>[
   ...(typeof own === 'object' ? own : {}),
 });
 
+/**
+ * Stack's classes by alignment. Its gap comes from the `--gap` variable,
+ * which {@link Stack} sets from its `gap` prop.
+ */
 export const stackVariants = cva('flex flex-col gap-(--gap)', {
   variants: {
     align: { stretch: '', start: 'items-start', center: 'items-center', end: 'items-end' },
   },
 });
 
+/** Props for {@link Stack}; anything else goes to its `<div>`. */
 export interface StackProps
-  extends JSX.HTMLAttributes<HTMLDivElement>, GapProps, VariantProps<typeof stackVariants> {}
+  extends JSX.HTMLAttributes<HTMLDivElement>, GapProps, VariantProps<typeof stackVariants> {
+  /**
+   * Spacing step between children: `gap={4}` is Tailwind's `gap-4` (1rem).
+   * @defaultValue `4`
+   */
+  gap?: Space;
+}
 
-/** Children in a column, evenly spaced. */
+/**
+ * Children in a column, evenly spaced. A `gap-*` class overrides `gap`.
+ *
+ * @example
+ * ```tsx
+ * <Stack gap={6}>
+ *   <h2>Delivery</h2>
+ *   <TextField label="Address" />
+ * </Stack>
+ * ```
+ */
 export function Stack(props: StackProps) {
   const rest = omit(props, 'gap', 'align', 'class', 'style');
   return (
@@ -41,6 +63,10 @@ export function Stack(props: StackProps) {
   );
 }
 
+/**
+ * Cluster's classes by justification and alignment. Its gap comes from the
+ * `--gap` variable, which {@link Cluster} sets from its `gap` prop.
+ */
 export const clusterVariants = cva('flex flex-wrap gap-(--gap)', {
   variants: {
     justify: {
@@ -59,10 +85,28 @@ export const clusterVariants = cva('flex flex-wrap gap-(--gap)', {
   defaultVariants: { align: 'center' },
 });
 
+/** Props for {@link Cluster}; anything else goes to its `<div>`. */
 export interface ClusterProps
-  extends JSX.HTMLAttributes<HTMLDivElement>, GapProps, VariantProps<typeof clusterVariants> {}
+  extends JSX.HTMLAttributes<HTMLDivElement>, GapProps, VariantProps<typeof clusterVariants> {
+  /**
+   * Spacing step between children: `gap={4}` is Tailwind's `gap-4` (1rem).
+   * @defaultValue `2`
+   */
+  gap?: Space;
+}
 
-/** Children in a row that wraps, e.g. buttons or badges. */
+/**
+ * Children in a row that wraps, such as buttons or badges, centred on the
+ * cross axis unless `align` says otherwise.
+ *
+ * @example
+ * ```tsx
+ * <Cluster justify="end">
+ *   <Button variant="outline">Cancel</Button>
+ *   <Button>Save</Button>
+ * </Cluster>
+ * ```
+ */
 export function Cluster(props: ClusterProps) {
   const rest = omit(props, 'gap', 'justify', 'align', 'class', 'style');
   return (
@@ -75,15 +119,32 @@ export function Cluster(props: ClusterProps) {
   );
 }
 
+/** Props for {@link Grid}; anything else goes to its `<div>`. */
 export interface GridProps extends JSX.HTMLAttributes<HTMLDivElement>, GapProps {
+  /**
+   * Spacing step between children: `gap={4}` is Tailwind's `gap-4` (1rem).
+   * @defaultValue `4`
+   */
+  gap?: Space;
   /**
    * Minimum column width (any CSS length). As many columns as fit, so a grid
    * adapts to its container rather than to fixed screen breakpoints.
+   * @defaultValue `'14rem'`
    */
   minItemWidth?: string;
 }
 
-/** Responsive grid, e.g. of product cards. */
+/**
+ * A responsive grid, such as of product cards: as many columns of at least
+ * `minItemWidth` as the container fits, with no breakpoints to maintain.
+ *
+ * @example
+ * ```tsx
+ * <Grid minItemWidth="12rem">
+ *   <For each={products}>{(product) => <ProductCard>…</ProductCard>}</For>
+ * </Grid>
+ * ```
+ */
 export function Grid(props: GridProps) {
   const rest = omit(props, 'gap', 'minItemWidth', 'class', 'style');
   return (

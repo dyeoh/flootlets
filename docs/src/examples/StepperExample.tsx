@@ -1,5 +1,5 @@
-import { createSignal } from 'solid-js';
 import { Cluster, Price, QuantityStepper } from 'flootlets';
+import { createSignal } from 'solid-js';
 
 // Only 5 left in stock, so + stops at 5.
 export default function StepperExample() {
