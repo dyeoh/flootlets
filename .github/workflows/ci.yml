@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+    # `edited` reruns the checks when someone fixes the title, so the title
+    # check never reports on a title the PR no longer has.
+    types: [opened, synchronize, reopened, edited]
 
 jobs:
   check:
@@ -22,6 +25,15 @@ jobs:
       - name: Lint commit messages
         if: github.event_name == 'pull_request'
         run: bunx commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }} --verbose
+      # The PR is squash-merged, so its title becomes the commit on main that
+      # release-please reads to pick the next version: it has to pass the same
+      # rules as any commit. The title goes through an env var, never straight
+      # into the script, because it is untrusted text (script injection).
+      - name: Lint pull request title
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$PR_TITLE" | bunx commitlint --verbose
       - run: bun run lint
       - run: bun run typecheck
       - run: bun run test
