@@ -1,0 +1,1375 @@
+{
+  "exports": {
+    "ActivityTerrain": {
+      "kind": "function",
+      "signatures": [
+        {
+          "params": [{ "name": "props", "optional": false, "type": "ActivityTerrainProps" }],
+          "returns": "JSX.Element"
+        }
+      ]
+    },
+    "ActivityTerrainLabels": {
+      "kind": "interface",
+      "members": {
+        "caption": { "type": "(title: string, unit: string) => string", "optional": false },
+        "chart": { "type": "(title: string) => string", "optional": false },
+        "day": {
+          "type": "(count: string, unit: string, date: string) => string",
+          "optional": false
+        },
+        "flat": { "type": "string", "optional": false },
+        "hint": { "type": "string", "optional": false },
+        "less": { "type": "string", "optional": false },
+        "more": { "type": "string", "optional": false },
+        "terrain": { "type": "string", "optional": false },
+        "total": {
+          "type": "(count: string, unit: string, weeks: number) => string",
+          "optional": false
+        },
+        "view": { "type": "string", "optional": false },
+        "week": { "type": "string", "optional": false }
+      }
+    },
+    "ActivityTerrainProps": {
+      "kind": "interface",
+      "members": {
+        "data": { "type": "readonly number[]", "optional": false },
+        "defaultFlat": { "type": "boolean | undefined", "optional": true },
+        "endDate": { "type": "string | undefined", "optional": true },
+        "flat": { "type": "boolean | undefined", "optional": true },
+        "labels": { "type": "Partial<ActivityTerrainLabels> | undefined", "optional": true },
+        "locale": { "type": "string | undefined", "optional": true },
+        "onFlatChange": { "type": "((flat: boolean) => void) | undefined", "optional": true },
+        "title": { "type": "string | undefined", "optional": true },
+        "unit": { "type": "ActivityTerrainUnit | undefined", "optional": true }
+      },
+      "bases": ["Omit<JSX.HTMLAttributes<HTMLDivElement>, 'title' | 'children'>"]
+    },
+    "ActivityTerrainUnit": {
+      "kind": "interface",
+      "members": {
+        "few": { "type": "string | undefined", "optional": true },
+        "many": { "type": "string | undefined", "optional": true },
+        "one": { "type": "string | undefined", "optional": true },
+        "other": { "type": "string", "optional": false },
+        "two": { "type": "string | undefined", "optional": true },
+        "zero": { "type": "string | undefined", "optional": true }
+      }
+    },
+    "Alert": {
+      "kind": "function",
+      "signatures": [
+        {
+          "params": [{ "name": "props", "optional": false, "type": "AlertProps" }],
+          "returns": "JSX.Element"
+        }
+      ]
+    },
+    "AlertProps": {
+      "kind": "interface",
+      "members": {
+        "dismissLabel": { "type": "string | undefined", "optional": true },
+        "onDismiss": { "type": "(() => void) | undefined", "optional": true },
+        "title": { "type": "JSX.Element", "optional": true },
+        "variant": {
+          "type": "'default' | 'destructive' | 'success' | 'warning' | null | undefined",
+          "optional": true
+        }
+      },
+      "bases": [
+        "Omit<JSX.HTMLAttributes<HTMLDivElement>, 'title'>",
+        "VariantProps<typeof alertVariants>"
+      ]
+    },
+    "Badge": {
+      "kind": "function",
+      "signatures": [
+        {
+          "params": [{ "name": "props", "optional": false, "type": "BadgeProps" }],
+          "returns": "JSX.Element"
+        }
+      ]
+    },
+    "BadgeProps": {
+      "kind": "interface",
+      "members": {
+        "variant": {
+          "type": "'default' | 'destructive' | 'outline' | 'secondary' | 'success' | 'warning' | null | undefined",
+          "optional": true
+        }
+      },
+      "bases": ["JSX.HTMLAttributes<HTMLSpanElement>", "VariantProps<typeof badgeVariants>"]
+    },
+    "Button": {
+      "kind": "function",
+      "signatures": [
+        {
+          "params": [{ "name": "props", "optional": false, "type": "ButtonProps" }],
+          "returns": "JSX.Element"
+        }
+      ]
+    },
+    "ButtonAsButtonProps": {
+      "kind": "type",
+      "members": {
+        "fullWidth": { "type": "boolean | null | undefined", "optional": true },
+        "href": { "type": "undefined", "optional": true },
+        "loading": { "type": "boolean | undefined", "optional": true },
+        "size": { "type": "'default' | 'icon' | 'lg' | 'sm' | null | undefined", "optional": true },
+        "variant": {
+          "type": "'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'secondary' | null | undefined",
+          "optional": true
+        }
+      },
+      "bases": [
+        "JSX.ButtonHTMLAttributes<HTMLButtonElement>",
+        "VariantProps<typeof buttonVariants>"
+      ]
+    },
+    "ButtonAsLinkProps": {
+      "kind": "type",
+      "members": {
+        "disabled": { "type": "boolean | undefined", "optional": true },
+        "fullWidth": { "type": "boolean | null | undefined", "optional": true },
+        "href": { "type": "(JSX.SerializableAttributeValue & string) | string", "optional": false },
+        "loading": { "type": "boolean | undefined", "optional": true },
+        "size": { "type": "'default' | 'icon' | 'lg' | 'sm' | null | undefined", "optional": true },
+        "variant": {
+          "type": "'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'secondary' | null | undefined",
+          "optional": true
+        }
+      },
+      "bases": [
+        "JSX.AnchorHTMLAttributes<HTMLAnchorElement>",
+        "VariantProps<typeof buttonVariants>"
+      ]
+    },
+    "ButtonProps": {
+      "kind": "type",
+      "members": {
+        "disabled": { "type": "'' | boolean | undefined", "optional": true },
+        "fullWidth": { "type": "boolean | null | undefined", "optional": true },
+        "href": {
+          "type": "(JSX.SerializableAttributeValue & string) | string | undefined",
+          "optional": true
+        },
+        "loading": { "type": "boolean | undefined", "optional": true },
+        "size": { "type": "'default' | 'icon' | 'lg' | 'sm' | null | undefined", "optional": true },
+        "variant": {
+          "type": "'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'secondary' | null | undefined",
+          "optional": true
+        }
+      },
+      "bases": [
+        "JSX.AnchorHTMLAttributes<HTMLAnchorElement>",
+        "JSX.ButtonHTMLAttributes<HTMLButtonElement>",
+        "VariantProps<typeof buttonVariants>"
+      ]
+    },
+    "Carousel": {
+      "kind": "const",
+      "signatures": [
+        {
+          "params": [{ "name": "props", "optional": false, "type": "CarouselProps" }],
+          "returns": "JSX.Element"
+        }
+      ],
+      "members": {
+        "Content": {
+          "type": "(props: JSX.HTMLAttributes<HTMLDivElement>) => JSX.Element",
+          "optional": false
+        },
+        "Dots": {
+          "type": "(props: JSX.HTMLAttributes<HTMLDivElement>) => JSX.Element",
+          "optional": false
+        },
+        "Item": { "type": "(props: CarouselItemProps) => JSX.Element", "optional": false },
+        "Next": {
+          "type": "(props: JSX.ButtonHTMLAttributes<HTMLButtonElement>) => JSX.Element",
+          "optional": false
+        },
+        "Previous": {
+          "type": "(props: JSX.ButtonHTMLAttributes<HTMLButtonElement>) => JSX.Element",
+          "optional": false
+        }
+      }
+    },
+    "CarouselItemProps": {
+      "kind": "interface",
+      "members": { "index": { "type": "number", "optional": false } },
+      "bases": ["JSX.HTMLAttributes<HTMLDivElement>"]
+    },
+    "CarouselProps": {
+      "kind": "interface",
+      "members": {
+        "itemCount": { "type": "number", "optional": false },
+        "label": { "type": "string", "optional": false },
+        "labels": { "type": "Partial<CarouselLabels> | undefined", "optional": true }
+      },
+      "bases": ["JSX.HTMLAttributes<HTMLElement>"]
+    },
+    "Checkbox": {
+      "kind": "function",
+      "signatures": [
+        {
+          "params": [{ "name": "props", "optional": false, "type": "CheckboxProps" }],
+          "returns": "JSX.Element"
+        }
+      ]
+    },
+    "CheckboxProps": {
+      "kind": "interface",
+      "members": {
+        "checked": { "type": "boolean | undefined", "optional": true },
+        "class": { "type": "string | undefined", "optional": true },
+        "defaultChecked": { "type": "boolean | undefined", "optional": true },
+        "description": { "type": "string | undefined", "optional": true },
+        "disabled": { "type": "boolean | undefined", "optional": true },
+        "error": { "type": "string | undefined", "optional": true },
+        "label": { "type": "string", "optional": false },
+        "name": { "type": "string | undefined", "optional": true },
+        "onChange": { "type": "((checked: boolean) => void) | undefined", "optional": true },
+        "required": { "type": "boolean | undefined", "optional": true },
+        "value": { "type": "string | undefined", "optional": true }
+      },
+      "bases": ["Omit<FieldProps, 'hideLabel'>"]
+    },
+    "Cluster": {
+      "kind": "function",
+      "signatures": [
+        {
+          "params": [{ "name": "props", "optional": false, "type": "ClusterProps" }],
+          "returns": "JSX.Element"
+        }
+      ]
+    },
+    "ClusterProps": {
+      "kind": "interface",
+      "members": {
+        "align": {
+          "type": "'baseline' | 'center' | 'end' | 'start' | null | undefined",
+          "optional": true
+        },
+        "gap": { "type": "Space | undefined", "optional": true },
+        "justify": {
+          "type": "'between' | 'center' | 'end' | 'start' | null | undefined",
+          "optional": true
+        }
+      },
+      "bases": ["JSX.HTMLAttributes<HTMLDivElement>", "VariantProps<typeof clusterVariants>"]
+    },
+    "Dialog": {
+      "kind": "function",
+      "signatures": [
+        {
+          "params": [{ "name": "props", "optional": false, "type": "DialogProps" }],
+          "returns": "JSX.Element"
+        }
+      ]
+    },
+    "DialogProps": {
+      "kind": "interface",
+      "members": {
+        "children": { "type": "JSX.Element", "optional": true },
+        "class": { "type": "string | undefined", "optional": true },
+        "closeLabel": { "type": "string | undefined", "optional": true },
+        "defaultOpen": { "type": "boolean | undefined", "optional": true },
+        "description": { "type": "JSX.Element", "optional": true },
+        "footer": { "type": "JSX.Element", "optional": true },
+        "onOpenChange": { "type": "((open: boolean) => void) | undefined", "optional": true },
+        "open": { "type": "boolean | undefined", "optional": true },
+        "size": { "type": "'default' | 'lg' | 'sm' | null | undefined", "optional": true },
+        "title": { "type": "string", "optional": false },
+        "trigger": { "type": "DialogTriggerButtonProps | undefined", "optional": true }
+      },
+      "bases": ["VariantProps<typeof dialogVariants>"]
+    },
+    "EmptyState": {
+      "kind": "function",
+      "signatures": [
+        {
+          "params": [{ "name": "props", "optional": false, "type": "EmptyStateProps" }],
+          "returns": "JSX.Element"
+        }
+      ]
+    },
+    "EmptyStateProps": {
+      "kind": "interface",
+      "members": {
+        "action": { "type": "JSX.Element", "optional": true },
+        "description": { "type": "JSX.Element", "optional": true },
+        "headingLevel": { "type": "2 | 3 | 4 | undefined", "optional": true },
+        "icon": { "type": "JSX.Element", "optional": true },
+        "title": { "type": "JSX.Element", "optional": false }
+      },
+      "bases": ["Omit<JSX.HTMLAttributes<HTMLDivElement>, 'title'>"]
+    },
+    "FieldProps": {
+      "kind": "interface",
+      "members": {
+        "class": { "type": "string | undefined", "optional": true },
+        "description": { "type": "string | undefined", "optional": true },
+        "disabled": { "type": "boolean | undefined", "optional": true },
+        "error": { "type": "string | undefined", "optional": true },
+        "hideLabel": { "type": "boolean | undefined", "optional": true },
+        "label": { "type": "string", "optional": false },
+        "name": { "type": "string | undefined", "optional": true },
+        "required": { "type": "boolean | undefined", "optional": true }
+      }
+    },
+    "Grid": {
+      "kind": "function",
+      "signatures": [
+        {
+          "params": [{ "name": "props", "optional": false, "type": "GridProps" }],
+          "returns": "JSX.Element"
+        }
+      ]
+    },
+    "GridProps": {
+      "kind": "interface",
+      "members": {
+        "gap": { "type": "Space | undefined", "optional": true },
+        "minItemWidth": { "type": "string | undefined", "optional": true }
+      },
+      "bases": ["JSX.HTMLAttributes<HTMLDivElement>"]
+    },
+    "ImageUrls": {
+      "kind": "interface",
+      "members": {
+        "large": { "type": "string", "optional": false },
+        "thumb": { "type": "string", "optional": false }
+      }
+    },
+    "Link": {
+      "kind": "function",
+      "signatures": [
+        {
+          "params": [{ "name": "props", "optional": false, "type": "LinkProps" }],
+          "returns": "JSX.Element"
+        }
+      ]
+    },
+    "LinkProps": {
+      "kind": "interface",
+      "members": {
+        "external": { "type": "boolean | undefined", "optional": true },
+        "href": { "type": "string", "optional": false }
+      },
+      "bases": ["JSX.AnchorHTMLAttributes<HTMLAnchorElement>"]
+    },
+    "Marquee": {
+      "kind": "function",
+      "signatures": [
+        {
+          "params": [{ "name": "props", "optional": false, "type": "MarqueeProps" }],
+          "returns": "JSX.Element"
+        }
+      ]
+    },
+    "MarqueeProps": {
+      "kind": "interface",
+      "members": {
+        "children": { "type": "JSX.Element", "optional": false },
+        "gap": { "type": "string | undefined", "optional": true },
+        "orientation": { "type": "'horizontal' | 'vertical' | null | undefined", "optional": true },
+        "pauseOnHover": { "type": "boolean | undefined", "optional": true },
+        "repeat": { "type": "number | undefined", "optional": true },
+        "reverse": { "type": "boolean | undefined", "optional": true },
+        "speed": { "type": "number | undefined", "optional": true },
+        "variant": { "type": "'default' | 'fade' | null | undefined", "optional": true }
+      },
+      "bases": [
+        "Omit<JSX.HTMLAttributes<HTMLDivElement>, 'children'>",
+        "VariantProps<typeof marqueeVariants>"
+      ]
+    },
+    "Money": {
+      "kind": "interface",
+      "members": {
+        "amount": { "type": "number", "optional": false },
+        "currency": { "type": "string", "optional": false }
+      }
+    },
+    "Pagination": {
+      "kind": "function",
+      "signatures": [
+        {
+          "params": [{ "name": "props", "optional": false, "type": "PaginationProps" }],
+          "returns": "JSX.Element"
+        }
+      ]
+    },
+    "PaginationProps": {
+      "kind": "interface",
+      "members": {
+        "hasMore": { "type": "boolean | undefined", "optional": true },
+        "href": { "type": "((page: number) => string) | undefined", "optional": true },
+        "labels": { "type": "Partial<PaginationLabels> | undefined", "optional": true },
+        "onPageChange": { "type": "((page: number) => void) | undefined", "optional": true },
+        "page": { "type": "number", "optional": false },
+        "totalPages": { "type": "number | undefined", "optional": true }
+      },
+      "bases": ["Omit<JSX.HTMLAttributes<HTMLElement>, 'onChange'>"]
+    },
+    "Price": {
+      "kind": "function",
+      "signatures": [
+        {
+          "params": [{ "name": "props", "optional": false, "type": "PriceProps" }],
+          "returns": "JSX.Element"
+        }
+      ]
+    },
+    "PriceProps": {
+      "kind": "interface",
+      "members": {
+        "amount": { "type": "Money", "optional": false },
+        "compareAt": { "type": "Money | null | undefined", "optional": true },
+        "labels": {
+          "type": "undefined | { current?: string; original?: string; }",
+          "optional": true
+        },
+        "locale": { "type": "string | undefined", "optional": true },
+        "size": { "type": "'default' | 'lg' | 'sm' | null | undefined", "optional": true }
+      },
+      "bases": ["JSX.HTMLAttributes<HTMLSpanElement>", "VariantProps<typeof priceVariants>"]
+    },
+    "ProductCard": {
+      "kind": "const",
+      "signatures": [
+        {
+          "params": [{ "name": "props", "optional": false, "type": "ProductCardProps" }],
+          "returns": "JSX.Element"
+        }
+      ],
+      "members": {
+        "Actions": {
+          "type": "(props: JSX.HTMLAttributes<HTMLDivElement>) => JSX.Element",
+          "optional": false
+        },
+        "Badges": {
+          "type": "(props: JSX.HTMLAttributes<HTMLDivElement>) => JSX.Element",
+          "optional": false
+        },
+        "Image": { "type": "(props: ProductCardImageProps) => JSX.Element", "optional": false },
+        "Price": { "type": "(props: PriceProps) => JSX.Element", "optional": false },
+        "Title": { "type": "(props: ProductCardTitleProps) => JSX.Element", "optional": false }
+      }
+    },
+    "ProductCardImageProps": {
+      "kind": "interface",
+      "members": {
+        "alt": { "type": "string | undefined", "optional": true },
+        "fallback": { "type": "JSX.Element", "optional": true },
+        "height": { "type": "number | undefined", "optional": true },
+        "priority": { "type": "boolean | undefined", "optional": true },
+        "urls": { "type": "ImageUrls | null | undefined", "optional": true },
+        "width": { "type": "number | undefined", "optional": true }
+      },
+      "bases": ["Omit<ProductImageProps, 'alt' | 'urls'>"]
+    },
+    "ProductCardProps": {
+      "kind": "type",
+      "members": {},
+      "bases": ["JSX.HTMLAttributes<HTMLElement>"]
+    },
+    "ProductCardTitleProps": {
+      "kind": "interface",
+      "members": {
+        "href": { "type": "string", "optional": false },
+        "level": { "type": "2 | 3 | 4 | undefined", "optional": true }
+      },
+      "bases": ["JSX.HTMLAttributes<HTMLHeadingElement>"]
+    },
+    "ProductImage": {
+      "kind": "function",
+      "signatures": [
+        {
+          "params": [{ "name": "props", "optional": false, "type": "ProductImageProps" }],
+          "returns": "JSX.Element"
+        }
+      ]
+    },
+    "ProductImageProps": {
+      "kind": "interface",
+      "members": {
+        "alt": { "type": "string", "optional": false },
+        "fallback": { "type": "JSX.Element", "optional": true },
+        "height": { "type": "number | undefined", "optional": true },
+        "priority": { "type": "boolean | undefined", "optional": true },
+        "urls": { "type": "ImageUrls", "optional": false },
+        "width": { "type": "number | undefined", "optional": true }
+      },
+      "bases": ["Omit<JSX.ImgHTMLAttributes<HTMLImageElement>, 'src' | 'srcset'>"]
+    },
+    "QuantityStepper": {
+      "kind": "function",
+      "signatures": [
+        {
+          "params": [{ "name": "props", "optional": false, "type": "QuantityStepperProps" }],
+          "returns": "JSX.Element"
+        }
+      ]
+    },
+    "QuantityStepperProps": {
+      "kind": "interface",
+      "members": {
+        "class": { "type": "string | undefined", "optional": true },
+        "defaultValue": { "type": "number | undefined", "optional": true },
+        "description": { "type": "string | undefined", "optional": true },
+        "disabled": { "type": "boolean | undefined", "optional": true },
+        "error": { "type": "string | undefined", "optional": true },
+        "hideLabel": { "type": "boolean | undefined", "optional": true },
+        "label": { "type": "string", "optional": false },
+        "labels": {
+          "type": "undefined | { decrement?: string; increment?: string; }",
+          "optional": true
+        },
+        "max": { "type": "number | undefined", "optional": true },
+        "min": { "type": "number | undefined", "optional": true },
+        "name": { "type": "string | undefined", "optional": true },
+        "onChange": { "type": "((value: number) => void) | undefined", "optional": true },
+        "required": { "type": "boolean | undefined", "optional": true },
+        "size": { "type": "'default' | 'sm' | undefined", "optional": true },
+        "step": { "type": "number | undefined", "optional": true },
+        "value": { "type": "number | undefined", "optional": true }
+      }
+    },
+    "RadioGroup": {
+      "kind": "function",
+      "signatures": [
+        {
+          "params": [{ "name": "props", "optional": false, "type": "RadioGroupProps" }],
+          "returns": "JSX.Element"
+        }
+      ]
+    },
+    "RadioGroupProps": {
+      "kind": "interface",
+      "members": {
+        "class": { "type": "string | undefined", "optional": true },
+        "defaultValue": { "type": "string | undefined", "optional": true },
+        "description": { "type": "string | undefined", "optional": true },
+        "disabled": { "type": "boolean | undefined", "optional": true },
+        "error": { "type": "string | undefined", "optional": true },
+        "hideLabel": { "type": "boolean | undefined", "optional": true },
+        "label": { "type": "string", "optional": false },
+        "name": { "type": "string | undefined", "optional": true },
+        "onChange": { "type": "((value: string) => void) | undefined", "optional": true },
+        "options": { "type": "RadioOption[]", "optional": false },
+        "orientation": { "type": "'horizontal' | 'vertical' | undefined", "optional": true },
+        "required": { "type": "boolean | undefined", "optional": true },
+        "value": { "type": "string | undefined", "optional": true }
+      }
+    },
+    "RadioOption": {
+      "kind": "interface",
+      "members": {
+        "description": { "type": "string | undefined", "optional": true },
+        "disabled": { "type": "boolean | undefined", "optional": true },
+        "label": { "type": "string", "optional": false },
+        "value": { "type": "string", "optional": false }
+      }
+    },
+    "Select": {
+      "kind": "function",
+      "signatures": [
+        {
+          "params": [{ "name": "props", "optional": false, "type": "SelectProps" }],
+          "returns": "JSX.Element"
+        }
+      ]
+    },
+    "SelectOption": {
+      "kind": "interface",
+      "members": {
+        "disabled": { "type": "boolean | undefined", "optional": true },
+        "label": { "type": "string", "optional": false },
+        "value": { "type": "string", "optional": false }
+      }
+    },
+    "SelectProps": {
+      "kind": "interface",
+      "members": {
+        "class": { "type": "string | undefined", "optional": true },
+        "defaultValue": { "type": "string | undefined", "optional": true },
+        "description": { "type": "string | undefined", "optional": true },
+        "disabled": { "type": "boolean | undefined", "optional": true },
+        "error": { "type": "string | undefined", "optional": true },
+        "hideLabel": { "type": "boolean | undefined", "optional": true },
+        "label": { "type": "string", "optional": false },
+        "name": { "type": "string | undefined", "optional": true },
+        "onChange": {
+          "type": "((value: string | undefined) => void) | undefined",
+          "optional": true
+        },
+        "options": { "type": "SelectOption[]", "optional": false },
+        "placeholder": { "type": "string | undefined", "optional": true },
+        "required": { "type": "boolean | undefined", "optional": true },
+        "value": { "type": "string | undefined", "optional": true }
+      }
+    },
+    "Skeleton": {
+      "kind": "function",
+      "signatures": [
+        {
+          "params": [{ "name": "props", "optional": false, "type": "SkeletonProps" }],
+          "returns": "JSX.Element"
+        }
+      ]
+    },
+    "SkeletonProps": {
+      "kind": "interface",
+      "members": {
+        "height": { "type": "string | undefined", "optional": true },
+        "shape": { "type": "'circle' | 'rect' | 'text' | null | undefined", "optional": true },
+        "width": { "type": "string | undefined", "optional": true }
+      },
+      "bases": ["JSX.HTMLAttributes<HTMLSpanElement>", "VariantProps<typeof skeletonVariants>"]
+    },
+    "Space": { "kind": "type", "type": "0 | 1 | 10 | 12 | 16 | 2 | 3 | 4 | 5 | 6 | 8" },
+    "Spinner": {
+      "kind": "function",
+      "signatures": [
+        {
+          "params": [{ "name": "props", "optional": false, "type": "SpinnerProps" }],
+          "returns": "JSX.Element"
+        }
+      ]
+    },
+    "SpinnerProps": {
+      "kind": "interface",
+      "members": {
+        "decorative": { "type": "boolean | undefined", "optional": true },
+        "label": { "type": "string | undefined", "optional": true },
+        "size": { "type": "'default' | 'lg' | 'sm' | null | undefined", "optional": true }
+      },
+      "bases": ["JSX.HTMLAttributes<HTMLSpanElement>", "VariantProps<typeof spinnerVariants>"]
+    },
+    "Stack": {
+      "kind": "function",
+      "signatures": [
+        {
+          "params": [{ "name": "props", "optional": false, "type": "StackProps" }],
+          "returns": "JSX.Element"
+        }
+      ]
+    },
+    "StackProps": {
+      "kind": "interface",
+      "members": {
+        "align": {
+          "type": "'center' | 'end' | 'start' | 'stretch' | null | undefined",
+          "optional": true
+        },
+        "gap": { "type": "Space | undefined", "optional": true }
+      },
+      "bases": ["JSX.HTMLAttributes<HTMLDivElement>", "VariantProps<typeof stackVariants>"]
+    },
+    "StockBadge": {
+      "kind": "function",
+      "signatures": [
+        {
+          "params": [{ "name": "props", "optional": false, "type": "StockBadgeProps" }],
+          "returns": "JSX.Element"
+        }
+      ]
+    },
+    "StockBadgeProps": {
+      "kind": "interface",
+      "members": {
+        "inStock": { "type": "boolean", "optional": false },
+        "labels": {
+          "type": "undefined | { inStock?: string; soldOut?: string; }",
+          "optional": true
+        }
+      },
+      "bases": ["Omit<BadgeProps, 'variant' | 'children'>"]
+    },
+    "TextArea": {
+      "kind": "function",
+      "signatures": [
+        {
+          "params": [{ "name": "props", "optional": false, "type": "TextAreaProps" }],
+          "returns": "JSX.Element"
+        }
+      ]
+    },
+    "TextAreaProps": {
+      "kind": "interface",
+      "members": {
+        "autoResize": { "type": "boolean | undefined", "optional": true },
+        "class": { "type": "string | undefined", "optional": true },
+        "defaultValue": { "type": "string | undefined", "optional": true },
+        "description": { "type": "string | undefined", "optional": true },
+        "disabled": { "type": "boolean | undefined", "optional": true },
+        "error": { "type": "string | undefined", "optional": true },
+        "hideLabel": { "type": "boolean | undefined", "optional": true },
+        "label": { "type": "string", "optional": false },
+        "name": { "type": "string | undefined", "optional": true },
+        "onChange": { "type": "((value: string) => void) | undefined", "optional": true },
+        "required": { "type": "boolean | undefined", "optional": true },
+        "value": { "type": "string | undefined", "optional": true }
+      },
+      "bases": [
+        "Omit<JSX.TextareaHTMLAttributes<HTMLTextAreaElement>, keyof FieldProps | keyof TextValueProps>"
+      ]
+    },
+    "TextField": {
+      "kind": "function",
+      "signatures": [
+        {
+          "params": [{ "name": "props", "optional": false, "type": "TextFieldProps" }],
+          "returns": "JSX.Element"
+        }
+      ]
+    },
+    "TextFieldProps": {
+      "kind": "interface",
+      "members": {
+        "class": { "type": "string | undefined", "optional": true },
+        "defaultValue": { "type": "string | undefined", "optional": true },
+        "description": { "type": "string | undefined", "optional": true },
+        "disabled": { "type": "boolean | undefined", "optional": true },
+        "error": { "type": "string | undefined", "optional": true },
+        "hideLabel": { "type": "boolean | undefined", "optional": true },
+        "label": { "type": "string", "optional": false },
+        "name": { "type": "string | undefined", "optional": true },
+        "onChange": { "type": "((value: string) => void) | undefined", "optional": true },
+        "required": { "type": "boolean | undefined", "optional": true },
+        "value": { "type": "string | undefined", "optional": true }
+      },
+      "bases": [
+        "Omit<JSX.InputHTMLAttributes<HTMLInputElement>, keyof FieldProps | keyof TextValueProps>"
+      ]
+    },
+    "ToastOptions": {
+      "kind": "interface",
+      "members": {
+        "closeLabel": { "type": "string | undefined", "optional": true },
+        "description": { "type": "string | undefined", "optional": true },
+        "duration": { "type": "number | undefined", "optional": true },
+        "persistent": { "type": "boolean | undefined", "optional": true },
+        "title": { "type": "string", "optional": false },
+        "variant": {
+          "type": "'default' | 'destructive' | 'success' | 'warning' | null | undefined",
+          "optional": true
+        }
+      },
+      "bases": ["VariantProps<typeof toastVariants>"]
+    },
+    "Toaster": {
+      "kind": "function",
+      "signatures": [
+        {
+          "params": [{ "name": "props", "optional": false, "type": "ToasterProps" }],
+          "returns": "JSX.Element"
+        }
+      ]
+    },
+    "ToasterProps": {
+      "kind": "interface",
+      "members": {
+        "children": { "type": "JSX.Element", "optional": true },
+        "duration": { "type": "number | undefined", "optional": true },
+        "label": { "type": "string | undefined", "optional": true },
+        "limit": { "type": "number | undefined", "optional": true }
+      }
+    },
+    "VisuallyHidden": {
+      "kind": "function",
+      "signatures": [
+        {
+          "params": [{ "name": "props", "optional": false, "type": "VisuallyHiddenProps" }],
+          "returns": "JSX.Element"
+        }
+      ]
+    },
+    "VisuallyHiddenProps": {
+      "kind": "type",
+      "members": {},
+      "bases": ["JSX.HTMLAttributes<HTMLSpanElement>"]
+    },
+    "alertVariants": {
+      "kind": "const",
+      "signatures": [
+        {
+          "params": [
+            {
+              "name": "props",
+              "optional": true,
+              "members": {
+                "class": { "type": "ClassValue", "optional": true },
+                "className": { "type": "ClassValue", "optional": true },
+                "variant": {
+                  "type": "'default' | 'destructive' | 'success' | 'warning' | null | undefined",
+                  "optional": true
+                }
+              }
+            }
+          ],
+          "returns": "string"
+        }
+      ]
+    },
+    "badgeVariants": {
+      "kind": "const",
+      "signatures": [
+        {
+          "params": [
+            {
+              "name": "props",
+              "optional": true,
+              "members": {
+                "class": { "type": "ClassValue", "optional": true },
+                "className": { "type": "ClassValue", "optional": true },
+                "variant": {
+                  "type": "'default' | 'destructive' | 'outline' | 'secondary' | 'success' | 'warning' | null | undefined",
+                  "optional": true
+                }
+              }
+            }
+          ],
+          "returns": "string"
+        }
+      ]
+    },
+    "buttonVariants": {
+      "kind": "const",
+      "signatures": [
+        {
+          "params": [
+            {
+              "name": "props",
+              "optional": true,
+              "members": {
+                "class": { "type": "ClassValue", "optional": true },
+                "className": { "type": "ClassValue", "optional": true },
+                "fullWidth": { "type": "boolean | null | undefined", "optional": true },
+                "size": {
+                  "type": "'default' | 'icon' | 'lg' | 'sm' | null | undefined",
+                  "optional": true
+                },
+                "variant": {
+                  "type": "'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'secondary' | null | undefined",
+                  "optional": true
+                }
+              }
+            }
+          ],
+          "returns": "string"
+        }
+      ]
+    },
+    "clusterVariants": {
+      "kind": "const",
+      "signatures": [
+        {
+          "params": [
+            {
+              "name": "props",
+              "optional": true,
+              "members": {
+                "align": {
+                  "type": "'baseline' | 'center' | 'end' | 'start' | null | undefined",
+                  "optional": true
+                },
+                "class": { "type": "ClassValue", "optional": true },
+                "className": { "type": "ClassValue", "optional": true },
+                "justify": {
+                  "type": "'between' | 'center' | 'end' | 'start' | null | undefined",
+                  "optional": true
+                }
+              }
+            }
+          ],
+          "returns": "string"
+        }
+      ]
+    },
+    "cn": {
+      "kind": "function",
+      "signatures": [
+        {
+          "params": [{ "name": "inputs", "optional": false, "rest": true, "type": "ClassValue[]" }],
+          "returns": "string"
+        }
+      ]
+    },
+    "currencyDigits": {
+      "kind": "function",
+      "signatures": [
+        {
+          "params": [{ "name": "currency", "optional": false, "type": "string" }],
+          "returns": "number"
+        }
+      ]
+    },
+    "dialogVariants": {
+      "kind": "const",
+      "signatures": [
+        {
+          "params": [
+            {
+              "name": "props",
+              "optional": true,
+              "members": {
+                "class": { "type": "ClassValue", "optional": true },
+                "className": { "type": "ClassValue", "optional": true },
+                "size": { "type": "'default' | 'lg' | 'sm' | null | undefined", "optional": true }
+              }
+            }
+          ],
+          "returns": "string"
+        }
+      ]
+    },
+    "formatMoney": {
+      "kind": "function",
+      "signatures": [
+        {
+          "params": [
+            { "name": "money", "optional": false, "type": "Money" },
+            { "name": "locale", "optional": true, "type": "string" }
+          ],
+          "returns": "string"
+        }
+      ]
+    },
+    "marqueeVariants": {
+      "kind": "const",
+      "signatures": [
+        {
+          "params": [
+            {
+              "name": "props",
+              "optional": true,
+              "members": {
+                "class": { "type": "ClassValue", "optional": true },
+                "className": { "type": "ClassValue", "optional": true },
+                "orientation": {
+                  "type": "'horizontal' | 'vertical' | null | undefined",
+                  "optional": true
+                },
+                "variant": { "type": "'default' | 'fade' | null | undefined", "optional": true }
+              }
+            }
+          ],
+          "returns": "string"
+        }
+      ]
+    },
+    "pageWindow": {
+      "kind": "function",
+      "signatures": [
+        {
+          "params": [
+            { "name": "current", "optional": false, "type": "number" },
+            { "name": "total", "optional": false, "type": "number" }
+          ],
+          "returns": "number[]"
+        }
+      ]
+    },
+    "priceVariants": {
+      "kind": "const",
+      "signatures": [
+        {
+          "params": [
+            {
+              "name": "props",
+              "optional": true,
+              "members": {
+                "class": { "type": "ClassValue", "optional": true },
+                "className": { "type": "ClassValue", "optional": true },
+                "size": { "type": "'default' | 'lg' | 'sm' | null | undefined", "optional": true }
+              }
+            }
+          ],
+          "returns": "string"
+        }
+      ]
+    },
+    "skeletonVariants": {
+      "kind": "const",
+      "signatures": [
+        {
+          "params": [
+            {
+              "name": "props",
+              "optional": true,
+              "members": {
+                "class": { "type": "ClassValue", "optional": true },
+                "className": { "type": "ClassValue", "optional": true },
+                "shape": {
+                  "type": "'circle' | 'rect' | 'text' | null | undefined",
+                  "optional": true
+                }
+              }
+            }
+          ],
+          "returns": "string"
+        }
+      ]
+    },
+    "spinnerVariants": {
+      "kind": "const",
+      "signatures": [
+        {
+          "params": [
+            {
+              "name": "props",
+              "optional": true,
+              "members": {
+                "class": { "type": "ClassValue", "optional": true },
+                "className": { "type": "ClassValue", "optional": true },
+                "size": { "type": "'default' | 'lg' | 'sm' | null | undefined", "optional": true }
+              }
+            }
+          ],
+          "returns": "string"
+        }
+      ]
+    },
+    "stackVariants": {
+      "kind": "const",
+      "signatures": [
+        {
+          "params": [
+            {
+              "name": "props",
+              "optional": true,
+              "members": {
+                "align": {
+                  "type": "'center' | 'end' | 'start' | 'stretch' | null | undefined",
+                  "optional": true
+                },
+                "class": { "type": "ClassValue", "optional": true },
+                "className": { "type": "ClassValue", "optional": true }
+              }
+            }
+          ],
+          "returns": "string"
+        }
+      ]
+    },
+    "toast": {
+      "kind": "function",
+      "signatures": [
+        {
+          "params": [{ "name": "options", "optional": false, "type": "ToastOptions" }],
+          "returns": "number"
+        }
+      ],
+      "members": {
+        "clear": { "type": "() => void", "optional": false },
+        "dismiss": { "type": "(id: number) => number", "optional": false }
+      }
+    },
+    "toastVariants": {
+      "kind": "const",
+      "signatures": [
+        {
+          "params": [
+            {
+              "name": "props",
+              "optional": true,
+              "members": {
+                "class": { "type": "ClassValue", "optional": true },
+                "className": { "type": "ClassValue", "optional": true },
+                "variant": {
+                  "type": "'default' | 'destructive' | 'success' | 'warning' | null | undefined",
+                  "optional": true
+                }
+              }
+            }
+          ],
+          "returns": "string"
+        }
+      ]
+    }
+  },
+  "registry": {
+    "activity-terrain": {
+      "type": "registry:ui",
+      "files": [
+        "registry/flootlets/ui/activity-terrain-draw.ts",
+        "registry/flootlets/ui/activity-terrain-terrain.ts",
+        "registry/flootlets/ui/activity-terrain.tsx"
+      ],
+      "dependencies": []
+    },
+    "alert": {
+      "type": "registry:ui",
+      "files": ["registry/flootlets/ui/alert.tsx"],
+      "dependencies": ["class-variance-authority@^0.7.1"]
+    },
+    "badge": {
+      "type": "registry:ui",
+      "files": ["registry/flootlets/ui/badge.tsx"],
+      "dependencies": ["class-variance-authority@^0.7.1"]
+    },
+    "button": {
+      "type": "registry:ui",
+      "files": ["registry/flootlets/ui/button.tsx"],
+      "dependencies": ["class-variance-authority@^0.7.1"]
+    },
+    "carousel": {
+      "type": "registry:ui",
+      "files": ["registry/flootlets/ui/carousel.tsx"],
+      "dependencies": []
+    },
+    "checkbox": {
+      "type": "registry:ui",
+      "files": ["registry/flootlets/ui/checkbox.tsx"],
+      "dependencies": ["@kobalte/core@^2.1.1"]
+    },
+    "classes": {
+      "type": "registry:lib",
+      "files": ["registry/flootlets/lib/classes.ts"],
+      "dependencies": []
+    },
+    "dialog": {
+      "type": "registry:ui",
+      "files": ["registry/flootlets/ui/dialog.tsx"],
+      "dependencies": ["@kobalte/core@^2.1.1", "class-variance-authority@^0.7.1"]
+    },
+    "empty-state": {
+      "type": "registry:ui",
+      "files": ["registry/flootlets/ui/empty-state.tsx"],
+      "dependencies": []
+    },
+    "field": {
+      "type": "registry:ui",
+      "files": ["registry/flootlets/ui/field.ts"],
+      "dependencies": []
+    },
+    "icons": {
+      "type": "registry:lib",
+      "files": ["registry/flootlets/lib/icons.tsx"],
+      "dependencies": []
+    },
+    "layout": {
+      "type": "registry:ui",
+      "files": ["registry/flootlets/ui/layout.tsx"],
+      "dependencies": ["class-variance-authority@^0.7.1"]
+    },
+    "link": {
+      "type": "registry:ui",
+      "files": ["registry/flootlets/ui/link.tsx"],
+      "dependencies": []
+    },
+    "marquee": {
+      "type": "registry:ui",
+      "files": ["registry/flootlets/ui/marquee.tsx"],
+      "dependencies": ["class-variance-authority@^0.7.1"]
+    },
+    "money": {
+      "type": "registry:lib",
+      "files": ["registry/flootlets/lib/money.ts"],
+      "dependencies": []
+    },
+    "motion": {
+      "type": "registry:lib",
+      "files": ["registry/flootlets/lib/motion.ts"],
+      "dependencies": []
+    },
+    "pagination": {
+      "type": "registry:ui",
+      "files": ["registry/flootlets/ui/pagination.tsx"],
+      "dependencies": []
+    },
+    "price": {
+      "type": "registry:ui",
+      "files": ["registry/flootlets/ui/price.tsx"],
+      "dependencies": ["class-variance-authority@^0.7.1"]
+    },
+    "product-card": {
+      "type": "registry:ui",
+      "files": ["registry/flootlets/ui/product-card.tsx"],
+      "dependencies": []
+    },
+    "product-image": {
+      "type": "registry:ui",
+      "files": ["registry/flootlets/ui/product-image.tsx"],
+      "dependencies": []
+    },
+    "quantity-stepper": {
+      "type": "registry:ui",
+      "files": ["registry/flootlets/ui/quantity-stepper.tsx"],
+      "dependencies": ["@kobalte/core@^2.1.1"]
+    },
+    "radio-group": {
+      "type": "registry:ui",
+      "files": ["registry/flootlets/ui/radio-group.tsx"],
+      "dependencies": ["@kobalte/core@^2.1.1"]
+    },
+    "select": {
+      "type": "registry:ui",
+      "files": ["registry/flootlets/ui/select.tsx"],
+      "dependencies": ["@kobalte/core@^2.1.1"]
+    },
+    "skeleton": {
+      "type": "registry:ui",
+      "files": ["registry/flootlets/ui/skeleton.tsx"],
+      "dependencies": ["class-variance-authority@^0.7.1"]
+    },
+    "space": {
+      "type": "registry:lib",
+      "files": ["registry/flootlets/lib/space.ts"],
+      "dependencies": []
+    },
+    "spinner": {
+      "type": "registry:ui",
+      "files": ["registry/flootlets/ui/spinner.tsx"],
+      "dependencies": ["class-variance-authority@^0.7.1"]
+    },
+    "stock-badge": {
+      "type": "registry:ui",
+      "files": ["registry/flootlets/ui/stock-badge.tsx"],
+      "dependencies": []
+    },
+    "text-field": {
+      "type": "registry:ui",
+      "files": ["registry/flootlets/ui/text-field.tsx"],
+      "dependencies": ["@kobalte/core@^2.1.1"]
+    },
+    "theme": { "type": "registry:theme", "files": [], "dependencies": [] },
+    "toast": {
+      "type": "registry:ui",
+      "files": ["registry/flootlets/ui/toast.tsx"],
+      "dependencies": ["@kobalte/core@^2.1.1", "class-variance-authority@^0.7.1"]
+    },
+    "utils": {
+      "type": "registry:lib",
+      "files": ["registry/flootlets/lib/utils.ts"],
+      "dependencies": ["clsx@^2.1.1", "tailwind-merge@^3.7.3"]
+    },
+    "visually-hidden": {
+      "type": "registry:ui",
+      "files": ["registry/flootlets/ui/visually-hidden.tsx"],
+      "dependencies": []
+    }
+  },
+  "themeVariables": [
+    "--accent",
+    "--accent-foreground",
+    "--animate-fade-in",
+    "--animate-fade-out",
+    "--animate-marquee-x",
+    "--animate-marquee-y",
+    "--animate-pop-in",
+    "--animate-slide-out-right",
+    "--background",
+    "--border",
+    "--card",
+    "--card-foreground",
+    "--color-accent",
+    "--color-accent-foreground",
+    "--color-background",
+    "--color-border",
+    "--color-card",
+    "--color-card-foreground",
+    "--color-destructive",
+    "--color-destructive-foreground",
+    "--color-foreground",
+    "--color-input",
+    "--color-muted",
+    "--color-muted-foreground",
+    "--color-popover",
+    "--color-popover-foreground",
+    "--color-primary",
+    "--color-primary-foreground",
+    "--color-ring",
+    "--color-secondary",
+    "--color-secondary-foreground",
+    "--color-success",
+    "--color-success-foreground",
+    "--color-warning",
+    "--color-warning-foreground",
+    "--destructive",
+    "--destructive-foreground",
+    "--foreground",
+    "--input",
+    "--muted",
+    "--muted-foreground",
+    "--popover",
+    "--popover-foreground",
+    "--primary",
+    "--primary-foreground",
+    "--radius",
+    "--radius-lg",
+    "--radius-md",
+    "--radius-sm",
+    "--radius-xl",
+    "--ring",
+    "--secondary",
+    "--secondary-foreground",
+    "--success",
+    "--success-foreground",
+    "--warning",
+    "--warning-foreground"
+  ],
+  "dataSlots": [
+    "activity-terrain",
+    "activity-terrain-canvas",
+    "activity-terrain-legend",
+    "activity-terrain-readout",
+    "activity-terrain-table",
+    "activity-terrain-title",
+    "activity-terrain-toggle",
+    "alert",
+    "alert-description",
+    "alert-title",
+    "badge",
+    "button",
+    "button-label",
+    "carousel",
+    "carousel-content",
+    "carousel-dots",
+    "carousel-item",
+    "carousel-next",
+    "carousel-previous",
+    "checkbox",
+    "cluster",
+    "dialog",
+    "dialog-body",
+    "dialog-footer",
+    "dialog-overlay",
+    "empty-state",
+    "empty-state-icon",
+    "grid",
+    "link",
+    "marquee",
+    "marquee-track",
+    "pagination",
+    "pagination-ellipsis",
+    "pagination-item",
+    "pagination-link",
+    "price",
+    "price-current",
+    "price-was",
+    "product-card",
+    "product-card-actions",
+    "product-card-badges",
+    "product-card-link",
+    "product-card-media",
+    "product-card-price",
+    "product-card-title",
+    "product-image",
+    "product-image-fallback",
+    "quantity-stepper",
+    "radio-group",
+    "select",
+    "skeleton",
+    "spinner",
+    "stack",
+    "text-area",
+    "text-field",
+    "toast",
+    "toaster",
+    "visually-hidden"
+  ]
+}

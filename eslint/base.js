@@ -321,7 +321,11 @@ export function flootletsEslint(options = {}) {
         ],
       },
       rules: {
-        'import-x/no-cycle': 'error',
+        // A package in node_modules never imports back into the repo, so no
+        // cycle runs through one. Following them anyway means parsing every
+        // dependency's code: typescript.js alone (9 MB) took lint past Node's
+        // default heap once a script imported the compiler.
+        'import-x/no-cycle': ['error', { ignoreExternal: true }],
         'import-x/no-extraneous-dependencies': [
           'error',
           { devDependencies: [...paths.tests, ...paths.tooling] },

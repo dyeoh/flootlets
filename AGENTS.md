@@ -19,6 +19,7 @@ the notes):
 ```text
 flootlets/
 ├── .github/             CI, the docs deploy and release-please
+├── api/                 the public-surface report the semver gate compares (bun run api:update)
 ├── docs/                the Astro + Starlight docs site (GitHub Pages)
 │   ├── plans/           design notes for work not done yet
 │   └── src/             the site itself
@@ -187,6 +188,8 @@ checked by a tool, so the prose after the table only covers what no tool can.
 | No `test.only` / `.skip`, no `console.log` in `src`                                      | `no-restricted-properties`, `no-console`                                        | `eslint/base.js` (`flootlets/tests`, `/console`)   |
 | Every `eslint-disable` says why                                                          | `@eslint-community/eslint-comments/require-description`                         | `eslint/base.js` (`flootlets/eslint-comments`)     |
 | Formatting                                                                               | Prettier (`prettier --check` in `bun run lint`)                                 | `.prettierrc.json`                                 |
+| `api/flootlets.api.json` matches the public surface the code has                         | `bun run api:check` (CI)                                                        | `scripts/api-report.ts`                            |
+| A PR that breaks the public surface has `!` in its title                                 | `bun run api:diff` (CI, pull requests only)                                     | `scripts/api-diff.ts`                              |
 
 An `eslint-disable` comment is for a place where the rule is wrong, and its
 description says why (`-- KDialog.Root renders no element`). Don't switch a
@@ -381,12 +384,15 @@ write it by hand. A `commit-msg` hook (commitlint) rejects anything else.
 - **Types:** `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`.
 - **Scopes:** `theme`, `registry`, `build`, `docs`, `ci`, or the component (`button`, `price`, `dialog`…).
 - **Breaking changes** (renamed variables, props or classes) get `!` after the
-  type/scope and a `BREAKING CHANGE:` footer.
+  type/scope and a `BREAKING CHANGE:` footer. On a pull request, the `!` goes
+  in its title, which becomes the squash commit: see
+  [the public surface](#8-the-public-surface-and-the-semver-gate).
 - **Body lines never start with `word:`**: commitlint and release-please read
   that as the start of a footer, and the rest of the body is misread.
 
-Before committing: `bun run lint && bun run typecheck && bun run test && bun run docs:build`.
-CI runs the same, plus `check:exports`, the registry smoke test and commitlint on pull requests.
+Before committing: `bun run lint && bun run typecheck && bun run api:check && bun run test && bun run docs:build`.
+CI runs the same, plus `check:exports`, the registry smoke test, and on pull
+requests commitlint and the semver gate.
 
 History on `main` is linear: pull requests are squash-merged, so the **PR
 title** becomes the commit on `main` that release-please reads, and must be a
@@ -407,7 +413,71 @@ fast-forward only in this clone.
 | Lint, formatting, types, tests, build, exports, docs build  | CI `check` job (required check)                           | `.github/workflows/ci.yml`, `eslint.config.js`, `.prettierrc.json`, `vitest*.config.ts`        |
 | Registry items install and build in a real app              | CI `registry-smoke` job (required check)                  | `.github/workflows/ci.yml`, `scripts/registry-smoke.ts`                                        |
 
-## 8. Releases
+## 8. The public surface and the semver gate
+
+Apps depend on more than the exported names, and a release that breaks any
+of it has to be a breaking release. The public surface is:
+
+- **The npm package's exports and their types:** every name `src/index.ts`
+  exports, each function's parameters and return type, each props
+  interface's props (the ones flootlets declares, plus the outside types it
+  extends, like `JSX.HTMLAttributes<HTMLDivElement>`) and each cva config's
+  variant names and values.
+- **The shadcn registry:** each item's name, the paths its files are copied to
+  (`registry/flootlets/ui/button.tsx`), and the npm packages it installs.
+- **Theme variables:** every custom property `src/styles/theme.css` declares
+  (`--primary`, `--color-primary`, `--animate-fade-in`), by name; values are
+  for themes to change.
+- **`data-slot` names**, which are documented as a styling hook. Every one is a
+  string literal in the source; the report script refuses a computed one,
+  since it couldn't see it.
+
+`bun run api:update` writes all of it to `api/flootlets.api.json`
+(`scripts/api-report.ts`, using the TypeScript compiler with the build's
+options). The file is committed, so every change to the surface shows up in
+the PR's diff. CI runs `bun run api:check`, which fails when the file is out
+of date: after changing anything above, run `bun run api:update` and commit
+the result with the change.
+
+On a pull request, CI then runs the gate (`scripts/api-diff.ts`): it compares
+the report at the PR's base with the PR's, and fails when something is
+breaking and the title has no `!` before the colon (`feat!: …`,
+`feat(button)!: …`). The failure lists each breaking change. To pass, undo the
+change, or mark the PR as breaking: edit the title (CI reruns on the edit) and
+say in the description what apps must change. To try it locally:
+`PR_TITLE='feat: …' bun run api:diff --base main` (add `--head <ref>` to
+compare two commits instead of the working tree).
+
+When in doubt the gate calls a change breaking. Its rules
+(`tests/api-diff.test.ts` pins each one):
+
+| Change                                                                                                   | Breaking?                                           |
+| -------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| An export, optional prop, variant value, registry item, file target, theme variable or `data-slot` added | no                                                  |
+| Any of those removed or renamed (a rename is a removal plus an addition)                                 | yes                                                 |
+| An export's kind (`function`, `interface`…) or type parameters changed                                   | yes                                                 |
+| A required prop, member or parameter added                                                               | yes                                                 |
+| An optional prop, member or parameter added                                                              | no                                                  |
+| Optional made required                                                                                   | yes                                                 |
+| Required made optional                                                                                   | no for `*Props` and parameters; yes for other types |
+| A type widened (new union members only: a new variant value)                                             | no for `*Props` and parameters; yes for other types |
+| Any other type change (narrowed, changed, a return type)                                                 | yes                                                 |
+| A props interface stops extending an outside type                                                        | yes                                                 |
+| A props interface starts extending one                                                                   | no (yes for other types)                            |
+| An overload added or removed                                                                             | yes                                                 |
+| A parameter renamed                                                                                      | no (callers pass arguments by position)             |
+| A registry item's type changed                                                                           | yes                                                 |
+| A registry item's npm dependency added or dropped                                                        | no                                                  |
+| A dependency's range moved to a new major (or a new minor before 1.0)                                    | yes; within one, no                                 |
+
+"For other types" means types an app may read as well as pass in (`Money`,
+`ToastOptions`, a compound component's parts): widening one breaks an
+exhaustive `switch`. Types are compared as TypeScript prints them, so a change
+inside a named type (`Space`) shows up where that type is exported, not in
+every prop that uses it. A rename the gate can't see as one, or a change that
+breaks behaviour without touching the surface, still needs the `!` by hand.
+
+## 9. Releases
 
 Versions come from the commits; nobody edits `version` by hand.
 `.github/workflows/release.yml` runs release-please on every push to `main`. It

@@ -53,6 +53,9 @@
     "docs:build": "bun run build && bun run registry:build && bun run --cwd docs build",
     "check:exports": "bun scripts/check-exports.ts",
     "check:theme": "bun scripts/check-theme.ts",
+    "api:update": "bun scripts/api-report.ts --write",
+    "api:check": "bun scripts/api-report.ts --check",
+    "api:diff": "bun scripts/api-diff.ts",
     "registry:build": "bun scripts/build-registry.ts",
     "registry:smoke": "bun scripts/registry-smoke.ts"
   },
