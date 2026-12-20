@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@astrojs/solid-js": "^8.0.1",
-    "@astrojs/starlight": "^0.42.11",
+    "@astrojs/starlight": "^0.43.3",
     "@astrojs/starlight-tailwind": "^5.0.0",
     "@kobalte/core": "^2.1.1",
     "@solidjs/web": "^2.0.6",
