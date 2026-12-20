@@ -846,6 +846,7 @@ export function ActivityTerrain(props: ActivityTerrainProps) {
       */}
       <canvas
         ref={canvas}
+        // eslint-disable-next-line jsx-a11y-x/no-interactive-element-to-noninteractive-role -- the focusable canvas handles its own arrow keys; role="application" is how screen readers learn to pass them through (see above)
         role="application"
         tabindex="0"
         aria-label={labels().chart(title())}

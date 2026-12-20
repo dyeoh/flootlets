@@ -67,6 +67,7 @@ export function Dialog(props: DialogProps) {
       <KDialog.Portal>
         <KDialog.Overlay
           data-slot="dialog-overlay"
+          // eslint-disable-next-line better-tailwindcss/no-restricted-classes -- the scrim dims whatever is behind it in either theme, as shadcn/ui's does; a theme variable for it would add to the public theme
           class="fixed inset-0 z-50 bg-black/50 data-expanded:animate-fade-in motion-reduce:animate-none"
         />
         <div class="pointer-events-none fixed inset-0 z-50 grid place-items-center p-4">

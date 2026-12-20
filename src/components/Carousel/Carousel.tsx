@@ -265,6 +265,7 @@ function Content(props: JSX.HTMLAttributes<HTMLDivElement>) {
         'flex snap-x snap-mandatory [scrollbar-width:none] gap-(--gap) overflow-x-auto overscroll-x-contain [--gap:calc(var(--spacing)*3)] [--per-page:1] sm:[--per-page:2] min-[56rem]:[--per-page:3] min-[72rem]:[--per-page:4] [&::-webkit-scrollbar]:hidden',
         props.class,
       )}
+      // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex -- a scrolling region must take focus, or keyboard users can't scroll it (axe: scrollable-region-focusable)
       tabindex="0"
       {...rest}
     />
