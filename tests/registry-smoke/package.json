@@ -5,11 +5,11 @@
   "//": "A throwaway app the registry smoke test installs every registry item into. See scripts/registry-smoke.ts.",
   "dependencies": {
     "@astrojs/solid-js": "^8.0.1",
-    "@solidjs/web": "^2.0.5",
-    "@tailwindcss/vite": "^4.3.3",
-    "astro": "^7.5.1",
-    "solid-js": "^2.0.5",
-    "tailwindcss": "^4.3.3",
+    "@solidjs/web": "^2.0.6",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.2",
+    "solid-js": "^2.0.6",
+    "tailwindcss": "^4.3.5",
     "typescript": "5.9.3"
   }
 }
