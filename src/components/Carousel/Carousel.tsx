@@ -27,9 +27,9 @@ import { buttonVariants } from '../Button/Button';
 interface CarouselLabels {
   previous: string;
   next: string;
-  /** e.g. (page) => `Go to page ${page}` */
+  /** For example `(page) => 'Go to page ' + page`. */
   page: (page: number) => string;
-  /** e.g. (index, total) => `${index} of ${total}` */
+  /** For example `(index, total) => index + ' of ' + total`. */
   slide: (index: number, total: number) => string;
   pages: string;
 }
@@ -77,6 +77,7 @@ interface TrackLayout {
 /** How long to wait after the last scroll event before treating our own smooth scroll as settled. */
 const SETTLE_FALLBACK_MS = 150;
 
+/** Props for {@link Carousel}'s root; anything else goes to its `<section>`. */
 export interface CarouselProps extends JSX.HTMLAttributes<HTMLElement> {
   /** Names the carousel for screen readers, e.g. "Recommended for you". */
   label: string;
@@ -272,8 +273,9 @@ function Content(props: JSX.HTMLAttributes<HTMLDivElement>) {
   );
 }
 
+/** Props for `Carousel.Item`, one slide; anything else goes to its `<div>`. */
 export interface CarouselItemProps extends JSX.HTMLAttributes<HTMLDivElement> {
-  /** Position in the list, from <For>'s index; used for the "3 of 8" label. */
+  /** Position in the list, from `<For>`'s index; used for the "3 of 8" label. */
   index: number;
 }
 
@@ -375,4 +377,27 @@ function Dots(props: JSX.HTMLAttributes<HTMLDivElement>) {
   );
 }
 
+/**
+ * A row of items that pages left and right, by swipe, trackpad, keyboard or
+ * its buttons. Compose the parts you want: `Content` is the scrolling track,
+ * each `Item` a slide, and `Previous`, `Next` and `Dots` the controls.
+ *
+ * @example
+ * ```tsx
+ * <Carousel label="Recommended for you" itemCount={products.length}>
+ *   <Carousel.Content>
+ *     <For each={products}>
+ *       {(product, i) => (
+ *         <Carousel.Item index={i()}>
+ *           <ProductCard>…</ProductCard>
+ *         </Carousel.Item>
+ *       )}
+ *     </For>
+ *   </Carousel.Content>
+ *   <Carousel.Previous />
+ *   <Carousel.Next />
+ *   <Carousel.Dots />
+ * </Carousel>
+ * ```
+ */
 export const Carousel = Object.assign(Root, { Content, Item, Previous, Next, Dots });

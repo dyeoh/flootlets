@@ -24,6 +24,12 @@ const edgeClass = 'gap-1 px-2.5';
 /**
  * The page numbers to show around `current`: current ±1, widened at the ends
  * so there are always up to five. First and last are added by the component.
+ *
+ * @example
+ * ```ts
+ * pageWindow(5, 10); // [4, 5, 6]
+ * pageWindow(1, 10); // [2, 3, 4]
+ * ```
  */
 export function pageWindow(current: number, total: number): number[] {
   if (total <= 5) return Array.from({ length: total }, (_, i) => i + 1);
@@ -54,21 +60,35 @@ const DEFAULT_LABELS: PaginationLabels = {
   page: (page) => `Page ${page}`,
 };
 
+/** Props for {@link Pagination}; anything else goes to its `<nav>`. */
 export interface PaginationProps extends Omit<JSX.HTMLAttributes<HTMLElement>, 'onChange'> {
-  /** 1-based. */
+  /** The current page, counting from 1. */
   page: number;
-  /** Total pages, if known. */
+  /** Total pages, if known: shows numbered pages. */
   totalPages?: number;
-  /** Without totalPages: whether there's a next page (the API's `has_more`). */
+  /** Without `totalPages`: whether there's a next page (the API's `has_more`). */
   hasMore?: boolean;
-  /** Build each page's URL, e.g. (p) => `?page=${p}`. Pages become links. */
+  /**
+   * Builds each page's URL, such as `(p) => '?page=' + p`. Pages become links,
+   * which work before JavaScript loads and which search engines follow.
+   */
   href?: (page: number) => string;
-  /** Called with the new page when pages are buttons (no href). */
+  /** Called with the new page when pages are buttons (no `href`). */
   onPageChange?: (page: number) => void;
-  /** Text for translation. */
+  /** Text for translation: the nav's name, Previous, Next and each page's name. */
   labels?: Partial<PaginationLabels>;
 }
 
+/**
+ * Previous and next links with page numbers around the current page. Hidden
+ * when there is only one page.
+ *
+ * @example
+ * ```tsx
+ * <Pagination page={page()} totalPages={12} href={(p) => '?page=' + p} />
+ * <Pagination page={page()} hasMore={result.has_more} onPageChange={setPage} />
+ * ```
+ */
 export function Pagination(props: PaginationProps) {
   const rest = omit(
     props,

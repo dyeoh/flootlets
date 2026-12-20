@@ -27,20 +27,57 @@ import {
 const triggerClass =
   'grid size-9 place-items-center rounded-md text-foreground transition-colors group-data-[size=sm]/stepper:size-8 enabled:hover:bg-accent enabled:hover:text-accent-foreground not-in-data-disabled:disabled:opacity-50';
 
+/** Props for {@link QuantityStepper}: the shared field props, plus the number's. */
 export interface QuantityStepperProps extends FieldProps {
+  /** The quantity, when you hold the state (a cart row); pair it with `onChange`. */
   value?: number;
+  /**
+   * The starting quantity, when the stepper holds its own state.
+   * @defaultValue `min`
+   */
   defaultValue?: number;
+  /** Called with each new quantity the user picks; never with the starting one. */
   onChange?: (value: number) => void;
-  /** Lowest allowed quantity. Defaults to 1; removing an item is a separate action. */
+  /**
+   * Lowest allowed quantity. Removing an item is a separate action, so it
+   * doesn't go to 0 unless you say so.
+   * @defaultValue `1`
+   */
   min?: number;
-  /** Highest allowed quantity, e.g. the stock left. */
+  /** Highest allowed quantity, such as the stock left. */
   max?: number;
+  /**
+   * How much − and + change it.
+   * @defaultValue `1`
+   */
   step?: number;
+  /**
+   * `sm` for dense rows such as a cart.
+   * @defaultValue `'default'`
+   */
   size?: 'sm' | 'default';
-  /** Labels for the − and + buttons, for translation. */
-  labels?: { decrement?: string; increment?: string };
+  /**
+   * Accessible names for the − and + buttons, for translation.
+   * @defaultValue "Decrease" and "Increase" followed by the label in lower case
+   */
+  labels?: {
+    /** Name of the − button. */
+    decrement?: string;
+    /** Name of the + button. */
+    increment?: string;
+  };
 }
 
+/**
+ * A number with − and + buttons, for quantities. It behaves as a native
+ * spinbutton (arrow keys, typing), stays within `min` and `max`, announces
+ * changes made with the buttons, and submits with a form.
+ *
+ * @example
+ * ```tsx
+ * <QuantityStepper label="Quantity" value={line.qty} max={line.stock} onChange={setQty} />
+ * ```
+ */
 export function QuantityStepper(props: QuantityStepperProps) {
   const [announcement, setAnnouncement] = createSignal('');
   let input: HTMLInputElement | undefined;

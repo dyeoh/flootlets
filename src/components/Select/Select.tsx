@@ -18,21 +18,51 @@ import {
   validationState,
 } from '../Field/field';
 
+/** One option in a {@link Select}. */
 export interface SelectOption {
+  /** What the form submits and `onChange` reports when this is picked. */
   value: string;
+  /** What the user reads in the list and on the trigger. */
   label: string;
+  /** Listed but can't be picked, such as a sold-out size. */
   disabled?: boolean;
 }
 
+/** Props for {@link Select}: the shared field props, plus the options. */
 export interface SelectProps extends FieldProps {
+  /** The options, in order. */
   options: SelectOption[];
-  /** The selected option's value (controlled). */
+  /** The selected option's value, when you hold the state; pair it with `onChange`. */
   value?: string;
+  /** The value selected at first, when the select holds its own state. */
   defaultValue?: string;
+  /** Called with the value the user picks. */
   onChange?: (value: string | undefined) => void;
+  /**
+   * Shown on the trigger until something is picked.
+   * @defaultValue `'Choose…'`
+   */
   placeholder?: string;
 }
 
+/**
+ * One choice from a list that opens on demand. Keyboard and screen-reader
+ * behaviour is Kobalte's listbox; a hidden native `<select>` submits the
+ * value with a form.
+ *
+ * @example
+ * ```tsx
+ * <Select
+ *   label="Size"
+ *   name="size"
+ *   options={[
+ *     { value: 's', label: 'Small' },
+ *     { value: 'm', label: 'Medium' },
+ *   ]}
+ *   onChange={setSize}
+ * />
+ * ```
+ */
 export function Select(props: SelectProps) {
   const find = (value: string | undefined) => props.options.find((o) => o.value === value);
   return (

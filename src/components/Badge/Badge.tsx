@@ -9,6 +9,14 @@ import { omit } from 'solid-js';
 
 import { cn } from '../../lib/utils';
 
+/**
+ * Badge's classes by variant, for a link or button that should look like one.
+ *
+ * @example
+ * ```tsx
+ * <a href="/sale" class={badgeVariants({ variant: 'destructive' })}>Sale</a>
+ * ```
+ */
 export const badgeVariants = cva(
   'inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap [&>svg]:pointer-events-none [&>svg]:size-3',
   {
@@ -26,9 +34,19 @@ export const badgeVariants = cva(
   },
 );
 
+/** Props for {@link Badge}: a `variant`, plus anything a `<span>` takes. */
 export interface BadgeProps
   extends JSX.HTMLAttributes<HTMLSpanElement>, VariantProps<typeof badgeVariants> {}
 
+/**
+ * A short label. Its text must say what the colour means, since colour alone
+ * doesn't reach everyone.
+ *
+ * @example
+ * ```tsx
+ * <Badge variant="success">In stock</Badge>
+ * ```
+ */
 export function Badge(props: BadgeProps) {
   const rest = omit(props, 'variant', 'class');
   return (

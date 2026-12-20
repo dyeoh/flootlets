@@ -7,12 +7,24 @@ import { omit, Show } from 'solid-js';
 
 import { cn } from '../../lib/utils';
 
+/** Props for {@link Link}; anything else goes to its `<a>`. */
 export interface LinkProps extends JSX.AnchorHTMLAttributes<HTMLAnchorElement> {
+  /** Where it goes. Required: a link without one is not a link to anyone. */
   href: string;
   /** Open in a new tab, with rel="noopener noreferrer" and an announced hint. */
   external?: boolean;
 }
 
+/**
+ * An inline text link in the primary colour, underlined so it doesn't rely
+ * on colour alone. For a link that looks like a button, use
+ * `Button` with `href`.
+ *
+ * @example
+ * ```tsx
+ * <Link href="https://example.com/returns" external>Returns policy</Link>
+ * ```
+ */
 export function Link(props: LinkProps) {
   const rest = omit(props, 'external', 'class', 'children');
   return (

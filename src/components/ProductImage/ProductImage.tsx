@@ -15,10 +15,12 @@ export interface ImageUrls {
   large: string;
 }
 
+/** Props for {@link ProductImage}; anything else goes to its `<img>`. */
 export interface ProductImageProps extends Omit<
   JSX.ImgHTMLAttributes<HTMLImageElement>,
   'src' | 'srcset'
 > {
+  /** The photo's two sizes; the browser picks the smaller one where it looks sharp. */
   urls: ImageUrls;
   /**
    * Describes the photo for people who can't see it ("Red baju kurung, front").
@@ -26,17 +28,25 @@ export interface ProductImageProps extends Omit<
    * like a product name in a card.
    */
   alt: string;
-  /** The original image's size from the API; reserves space and refines srcset. */
+  /** The original image's width from the API; with `height`, reserves space and refines srcset. */
   width?: number;
+  /** The original image's height from the API; with `width`, reserves space so the page doesn't jump. */
   height?: number;
-  /** Load straight away (the main image above the fold). Others load lazily. */
+  /**
+   * Load straight away: for the main image above the fold. Others load lazily.
+   * @defaultValue `false`
+   */
   priority?: boolean;
-  /** Text shown if the image can't load. Defaults to the alt text. */
+  /**
+   * What the placeholder shows if the image can't load.
+   * @defaultValue the `alt` text
+   */
   fallback?: JSX.Element;
 }
 
 /** The image box; also the empty placeholder ProductCard shows when a product has no photo. */
 export const productImageClass = 'block h-auto w-full rounded-md bg-muted object-cover';
+/** The placeholder shown instead of a photo that is missing or failed to load. */
 export const productImageFallbackClass =
   'grid aspect-square place-items-center p-4 text-center text-sm text-muted-foreground';
 
@@ -49,6 +59,16 @@ function variantWidth(max: number, width?: number, height?: number): number {
   return Math.min(width, Math.round((width * max) / Math.max(width, height)));
 }
 
+/**
+ * A product photo that loads the smallest size that looks sharp, reserves
+ * its space so the page doesn't jump, and becomes a labelled placeholder if
+ * it can't load.
+ *
+ * @example
+ * ```tsx
+ * <ProductImage urls={product.images[0].urls} alt="Red baju kurung, front" width={2400} height={1600} />
+ * ```
+ */
 export function ProductImage(props: ProductImageProps) {
   const rest = omit(
     props,

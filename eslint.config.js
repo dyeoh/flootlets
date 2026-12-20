@@ -13,13 +13,4 @@ export default [
       untyped: ['tests/registry-smoke/**'],
     },
   }),
-  {
-    // Rolled out one family per commit: each of the following commits fixes
-    // what a rule reports and deletes its line here. Nothing may be added.
-    name: 'flootlets/rollout',
-    rules: {
-      'tsdoc/syntax': 'off',
-      'jsdoc/require-jsdoc': 'off',
-    },
-  },
 ];

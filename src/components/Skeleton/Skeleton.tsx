@@ -8,6 +8,7 @@ import { omit } from 'solid-js';
 
 import { cn } from '../../lib/utils';
 
+/** Skeleton's classes by shape: a block, a line of text, or a circle (an avatar). */
 export const skeletonVariants = cva(
   'block w-full animate-pulse bg-accent motion-reduce:animate-none',
   {
@@ -22,14 +23,33 @@ export const skeletonVariants = cva(
   },
 );
 
+/** Props for {@link Skeleton}; anything else goes to its `<span>`. */
 export interface SkeletonProps
   extends JSX.HTMLAttributes<HTMLSpanElement>, VariantProps<typeof skeletonVariants> {
-  /** Any CSS length. Defaults to the full width. */
+  /**
+   * Width, as any CSS length.
+   * @defaultValue the full width
+   */
   width?: string;
-  /** Any CSS length. Defaults to one line of text. */
+  /**
+   * Height, as any CSS length.
+   * @defaultValue the shape's own: one line for `rect` and `text`
+   */
   height?: string;
 }
 
+/**
+ * A placeholder shape while content loads. It is hidden from screen readers,
+ * so mark the region that is loading with `aria-busy="true"` instead.
+ *
+ * @example
+ * ```tsx
+ * <div aria-busy="true">
+ *   <Skeleton shape="circle" width="3rem" />
+ *   <Skeleton shape="text" width="60%" />
+ * </div>
+ * ```
+ */
 export function Skeleton(props: SkeletonProps) {
   const rest = omit(props, 'width', 'height', 'shape', 'class', 'style');
   return (

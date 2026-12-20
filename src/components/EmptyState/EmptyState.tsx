@@ -7,17 +7,36 @@ import { omit, Show } from 'solid-js';
 
 import { cn } from '../../lib/utils';
 
+/** Props for {@link EmptyState}; anything else goes to its `<div>`. */
 export interface EmptyStateProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, 'title'> {
+  /** What is empty, as a heading: "Your cart is empty". */
   title: JSX.Element;
+  /** What to do about it: "Browse the shop and add something you like." */
   description?: JSX.Element;
   /** Decorative illustration or icon; hidden from screen readers. */
   icon?: JSX.Element;
   /** A way forward, e.g. a "Continue shopping" button. */
   action?: JSX.Element;
-  /** Heading level for the title, to fit the page outline. Default 2. */
+  /**
+   * Heading level for the title, to fit the page outline.
+   * @defaultValue `2`
+   */
   headingLevel?: 2 | 3 | 4;
 }
 
+/**
+ * What to show when there's nothing to show yet, such as an empty cart or a
+ * search with no results: a heading, a hint and a way forward.
+ *
+ * @example
+ * ```tsx
+ * <EmptyState
+ *   title="Your cart is empty"
+ *   description="Browse the shop and add something you like."
+ *   action={<Button href="/shop">Continue shopping</Button>}
+ * />
+ * ```
+ */
 export function EmptyState(props: EmptyStateProps) {
   const rest = omit(props, 'title', 'description', 'icon', 'action', 'headingLevel', 'class');
   const Heading = dynamic(() => `h${props.headingLevel ?? 2}` as const);

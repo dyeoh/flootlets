@@ -30,6 +30,14 @@ function Icon(props: IconProps) {
   );
 }
 
+/**
+ * A tick: Checkbox's checked state and Select's picked option.
+ *
+ * @example
+ * ```tsx
+ * <CheckIcon class="size-4" />
+ * ```
+ */
 export function CheckIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -38,6 +46,9 @@ export function CheckIcon(props: IconProps) {
   );
 }
 
+/**
+ * A downward chevron: Select's trigger, turned over while the list is open.
+ */
 export function ChevronDownIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -46,6 +57,9 @@ export function ChevronDownIcon(props: IconProps) {
   );
 }
 
+/**
+ * A right chevron: "next" in Carousel and Pagination, mirrored on right-to-left pages.
+ */
 export function ChevronRightIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -54,6 +68,9 @@ export function ChevronRightIcon(props: IconProps) {
   );
 }
 
+/**
+ * A left chevron: "previous" in Carousel and Pagination, mirrored on right-to-left pages.
+ */
 export function ChevronLeftIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -62,6 +79,9 @@ export function ChevronLeftIcon(props: IconProps) {
   );
 }
 
+/**
+ * A minus sign: QuantityStepper's decrease button.
+ */
 export function MinusIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -70,6 +90,9 @@ export function MinusIcon(props: IconProps) {
   );
 }
 
+/**
+ * A plus sign: QuantityStepper's increase button.
+ */
 export function PlusIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -79,6 +102,9 @@ export function PlusIcon(props: IconProps) {
   );
 }
 
+/**
+ * A cross: the close buttons of Alert, Toast and Dialog.
+ */
 export function XIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -88,6 +114,9 @@ export function XIcon(props: IconProps) {
   );
 }
 
+/**
+ * Three dots: the gaps in Pagination's page numbers.
+ */
 export function EllipsisIcon(props: IconProps) {
   return (
     <Icon {...props}>
