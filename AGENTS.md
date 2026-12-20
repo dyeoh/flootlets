@@ -159,7 +159,11 @@ on hover that browsers don't add to buttons by default (in theme.css).
 ### Code rules and what enforces them
 
 `bun run lint` runs the shared standard in `eslint/base.js` (with this repo's
-paths in `eslint.config.js`) and fails on any warning. Each rule below is
+paths in `eslint.config.js`) and fails on any warning. It first runs
+`bun run docs:types` (`astro sync`), because the docs site's `astro:content`
+types are generated into the git-ignored `docs/.astro/`: without them the
+type-aware rules see unresolved types, so lint would pass on a machine that
+happened to have built the docs and fail on a fresh clone or in CI. Each rule below is
 checked by a tool, so the prose after the table only covers what no tool can.
 `eslint/base.js` says why each rule is on, and why the ones left off are off.
 
