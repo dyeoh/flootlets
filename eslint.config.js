@@ -18,7 +18,6 @@ export default [
     // what a rule reports and deletes its line here. Nothing may be added.
     name: 'flootlets/rollout',
     rules: {
-      'flootlets/require-data-slot': 'off',
       'jsx-a11y-x/no-interactive-element-to-noninteractive-role': 'off',
       'jsx-a11y-x/no-noninteractive-tabindex': 'off',
       'better-tailwindcss/no-restricted-classes': 'off',

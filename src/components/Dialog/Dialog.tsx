@@ -55,6 +55,7 @@ export interface DialogProps extends VariantProps<typeof dialogVariants> {
 
 export function Dialog(props: DialogProps) {
   return (
+    // eslint-disable-next-line flootlets/require-data-slot -- KDialog.Root renders no element; the dialog's element is KDialog.Content below, which has data-slot="dialog"
     <KDialog.Root
       open={props.open}
       defaultOpen={props.defaultOpen}
