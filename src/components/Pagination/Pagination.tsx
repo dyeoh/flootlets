@@ -98,6 +98,7 @@ export function Pagination(props: PaginationProps) {
       when={props.href}
       fallback={
         <button
+          data-slot="pagination-link"
           type="button"
           class={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), p.class)}
           aria-label={p.label}
@@ -109,6 +110,7 @@ export function Pagination(props: PaginationProps) {
     >
       {(href) => (
         <a
+          data-slot="pagination-link"
           class={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), p.class)}
           href={href()(p.page)}
           aria-label={p.label}
@@ -134,7 +136,7 @@ export function Pagination(props: PaginationProps) {
       </>
     );
     return (
-      <li>
+      <li data-slot="pagination-item">
         <Show
           when={p.enabled}
           fallback={
@@ -155,7 +157,7 @@ export function Pagination(props: PaginationProps) {
   };
 
   const Numbered = (p: { page: number }) => (
-    <li>
+    <li data-slot="pagination-item">
       <Show
         when={p.page !== props.page}
         fallback={
@@ -176,7 +178,11 @@ export function Pagination(props: PaginationProps) {
   );
 
   const Ellipsis = () => (
-    <li class="flex size-9 items-center justify-center text-muted-foreground" aria-hidden="true">
+    <li
+      data-slot="pagination-ellipsis"
+      class="flex size-9 items-center justify-center text-muted-foreground"
+      aria-hidden="true"
+    >
       <EllipsisIcon class="size-4" />
     </li>
   );
@@ -194,7 +200,7 @@ export function Pagination(props: PaginationProps) {
           <Show
             when={total() !== undefined}
             fallback={
-              <li>
+              <li data-slot="pagination-item">
                 <span
                   class={buttonVariants({ variant: 'outline', size: 'default' })}
                   aria-current="page"

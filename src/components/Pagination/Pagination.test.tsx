@@ -56,6 +56,18 @@ describe('Pagination', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  test('every part carries a data-slot, for styling from CSS', () => {
+    render(() => <Pagination page={5} totalPages={10} href={(p) => `?page=${p}`} />);
+    const nav = screen.getByRole('navigation', { name: 'Pagination' });
+    expect(nav).toHaveAttribute('data-slot', 'pagination');
+    for (const li of nav.querySelectorAll('li')) {
+      expect(li.dataset.slot).toMatch(/^pagination-(item|ellipsis)$/);
+    }
+    for (const link of nav.querySelectorAll('a')) {
+      expect(link).toHaveAttribute('data-slot', 'pagination-link');
+    }
+  });
+
   test('has no accessibility violations', async () => {
     const { container } = render(() => (
       <Pagination page={3} totalPages={9} href={(p) => `?page=${p}`} />
