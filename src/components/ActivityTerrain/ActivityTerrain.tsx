@@ -356,8 +356,11 @@ function onMediaChange(query: MediaQueryList | undefined, listener: () => void):
     query.addEventListener('change', listener);
     return () => query.removeEventListener('change', listener);
   }
+  /* eslint-disable @typescript-eslint/no-deprecated -- Safari before 14 has only
+     addListener/removeListener; this branch exists for exactly those browsers. */
   query.addListener?.(listener);
   return () => query.removeListener?.(listener);
+  /* eslint-enable @typescript-eslint/no-deprecated -- end of the Safari fallback */
 }
 
 /**
