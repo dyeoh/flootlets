@@ -1,0 +1,5 @@
+/* What the lint rules compile classes against: Tailwind plus the flootlets
+   theme, the same pair an app imports, so a class is "known" exactly when an
+   app would generate CSS for it. */
+@import 'tailwindcss';
+@import '../src/styles/theme.css';

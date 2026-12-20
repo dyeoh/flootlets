@@ -27,6 +27,7 @@ flootlets/
 │       ├── examples/    live examples; each page renders them and shows their ?raw code
 │       ├── lib/         helpers for the pages (theme tokens)
 │       └── styles/      Tailwind entry and docs-only CSS
+├── eslint/              the shared lint standard (base.js), its local rules and their tests
 ├── scripts/             build and maintenance scripts: bun scripts/<name>.ts
 ├── src/                 the package source; everything but src/test ships
 │   ├── components/      one folder per component family

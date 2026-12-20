@@ -1,30 +1,44 @@
-import tsParser from '@typescript-eslint/parser';
-import tsPlugin from '@typescript-eslint/eslint-plugin';
-// The Solid 2 rule set: it flags the Solid 1 APIs that are gone and the
-// reactivity mistakes Solid 2 only reports at runtime, in dev.
-import solidV2 from 'eslint-plugin-solid/configs/v2';
+// The lint rules for flootlets: the shared standard in eslint/base.js, with
+// this repo's paths. Apps use the same base with their own.
+import { flootletsEslint } from './eslint/base.js';
 
 export default [
-  { ignores: ['dist/**', 'docs/dist/**', 'docs/.astro/**', 'node_modules/**'] },
-  {
-    files: ['**/*.{ts,tsx}'],
-    languageOptions: {
-      parser: tsParser,
-      parserOptions: { ecmaFeatures: { jsx: true } },
+  ...flootletsEslint({
+    tsconfigRootDir: import.meta.dirname,
+    tailwind: { entryPoint: 'eslint/tailwind.css' },
+    a11yComponents: { Link: 'a' },
+    paths: {
+      // The smoke app imports files the registry install creates, so it only
+      // has types after `bun run registry:smoke` has run.
+      untyped: ['tests/registry-smoke/**'],
     },
-    plugins: { ...solidV2.plugins, '@typescript-eslint': tsPlugin },
-    // Tells the version-aware rules to apply Solid 2 semantics.
-    settings: solidV2.settings,
+  }),
+  {
+    // Rolled out one family per commit: each of the following commits fixes
+    // what a rule reports and deletes its line here. Nothing may be added.
+    name: 'flootlets/rollout',
     rules: {
-      ...solidV2.rules,
-      // TypeScript already reports unknown components; this adds the auto-import hint.
-      'solid/jsx-no-undef': ['error', { typescriptEnabled: true }],
-      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+      'simple-import-sort/imports': 'off',
+      'simple-import-sort/exports': 'off',
+      '@typescript-eslint/prefer-regexp-exec': 'off',
+      '@typescript-eslint/non-nullable-type-assertion-style': 'off',
+      '@typescript-eslint/no-misused-spread': 'off',
+      '@typescript-eslint/prefer-optional-chain': 'off',
+      '@typescript-eslint/require-await': 'off',
+      '@typescript-eslint/prefer-includes': 'off',
+      '@typescript-eslint/unbound-method': 'off',
+      '@typescript-eslint/no-unsafe-assignment': 'off',
+      '@typescript-eslint/no-unsafe-return': 'off',
+      '@typescript-eslint/no-unnecessary-type-assertion': 'off',
+      '@typescript-eslint/no-confusing-non-null-assertion': 'off',
+      '@typescript-eslint/no-deprecated': 'off',
+      'flootlets/require-data-slot': 'off',
+      'jsx-a11y-x/no-interactive-element-to-noninteractive-role': 'off',
+      'jsx-a11y-x/no-noninteractive-tabindex': 'off',
+      'better-tailwindcss/enforce-consistent-class-order': 'off',
+      'better-tailwindcss/no-restricted-classes': 'off',
+      'tsdoc/syntax': 'off',
+      'jsdoc/require-jsdoc': 'off',
     },
-  },
-  {
-    // Tests read signals in assertions on purpose, outside any reactive scope.
-    files: ['**/*.test.{ts,tsx}'],
-    rules: { 'solid/reactivity': 'off' },
   },
 ];

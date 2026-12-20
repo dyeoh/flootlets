@@ -1,8 +1,10 @@
 // Checks the file layout AGENTS.md describes, so it holds without anyone
 // having to remember it: a component's folder holds everything about it,
 // helpers in src/lib stay pure, tests/ holds only suites that span the whole
-// package, and names follow one rule. Both humans and agents find a file by
-// guessing its path; every exception to the pattern makes that guess wrong.
+// package. Both humans and agents find a file by guessing its path; every
+// exception to the pattern makes that guess wrong. How names are spelt
+// (PascalCase components, kebab-case everything else) is checked by the lint
+// rules (check-file, in eslint/base.js); this checks where files are.
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { layoutProblems, printTree, repoFiles, treeInAgents } from '../scripts/print-tree';
@@ -28,9 +30,6 @@ const isModule = (path: string) => /\.tsx?$/.test(path) && !isTest(path);
 /** `terrain.test.tsx` → `terrain`. */
 const testedStem = (path: string) => name(path).replace(/\.test\.tsx?$/, '');
 const stem = (path: string) => name(path).replace(/\.tsx?$/, '');
-
-const PASCAL = /^[A-Z][A-Za-z0-9]*$/;
-const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /**
  * Component folders that hold no component of their own. Field is the props
@@ -64,8 +63,7 @@ describe('src/components', () => {
     const own = filesIn(dir);
     const helperStem = HELPER_FOLDERS[folder];
 
-    test('is named in PascalCase and has its component file and its test', () => {
-      expect(folder).toMatch(PASCAL);
+    test('has its component file, named after the folder, and its test', () => {
       const main = helperStem ?? folder;
       expect(
         own.some((f) => stem(f) === main && isModule(f)),
@@ -77,11 +75,10 @@ describe('src/components', () => {
       ).toBe(true);
     });
 
-    test('keeps helpers flat beside the component, kebab-case, each with a test', () => {
+    test('keeps helpers flat beside the component, each with a test', () => {
       expect(dirsIn(dir), `${dir} has subfolders`).toEqual([]);
       for (const file of own.filter(isModule)) {
         if (stem(file) === folder) continue;
-        expect(stem(file), `${file}: helper modules are kebab-case`).toMatch(KEBAB);
         expect(hasTest(file), `${file} needs a test beside it`).toBe(true);
       }
     });
@@ -101,11 +98,10 @@ describe('src/components', () => {
 describe('src/lib', () => {
   const own = filesIn('src/lib');
 
-  test('is flat, kebab-case, and every module has its test beside it', () => {
+  test('is flat, and every module has its test beside it', () => {
     expect(dirsIn('src/lib')).toEqual([]);
     for (const file of own) {
       expect(file).toMatch(/\.tsx?$/);
-      expect(isTest(file) ? testedStem(file) : stem(file), file).toMatch(KEBAB);
       if (isModule(file) && !UNTESTED.has(file)) {
         expect(hasTest(file), `${file} needs a test beside it`).toBe(true);
       }
@@ -130,20 +126,19 @@ describe('src/lib', () => {
 test('src/test holds shared setup and helpers, not tests', () => {
   for (const file of files.filter((f) => f.startsWith('src/test/'))) {
     expect(isTest(file), `${file} is a test: put it beside what it tests`).toBe(false);
-    expect(stem(file), file).toMatch(KEBAB);
   }
 });
 
 describe('tests/', () => {
   const own = filesIn('tests');
 
-  test('holds only suites the test projects run, named in kebab-case', () => {
+  test('holds only suites the test projects run', () => {
     expect(dirsIn('tests')).toEqual(['registry-smoke']);
     for (const file of own) {
       // The dom project runs tests/**/*.test.ts and the ssr project
       // tests/**/*.ssr.test.tsx, so any other test file here would never run.
       expect(file, `${file} would run in neither test project`).toMatch(
-        /^tests\/[a-z0-9-]+(\.ssr\.test\.tsx|\.test\.ts)$/,
+        /^tests\/[^/]+(\.ssr\.test\.tsx|\.test\.ts)$/,
       );
     }
   });
@@ -157,8 +152,18 @@ describe('tests/', () => {
   });
 });
 
-test('scripts are kebab-case TypeScript, or shell for git hooks', () => {
-  for (const file of filesIn('scripts')) expect(file).toMatch(/^scripts\/[a-z0-9-]+\.(ts|sh)$/);
+test('scripts are TypeScript, or shell for git hooks', () => {
+  for (const file of filesIn('scripts')) expect(file).toMatch(/\.(ts|sh)$/);
+});
+
+test('every local lint rule has its RuleTester test beside it', () => {
+  // A lint rule with no test is a rule nobody knows the reach of: what it
+  // reports, and what it is meant to let through.
+  const rules = filesIn('eslint/rules').filter((f) => f.endsWith('.js'));
+  expect(rules.length).toBeGreaterThan(0);
+  for (const rule of rules) {
+    expect(files, `${rule} needs a test`).toContain(rule.replace(/\.js$/, '.test.ts'));
+  }
 });
 
 test('there are no barrels besides the package entry', () => {

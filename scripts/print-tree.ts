@@ -33,6 +33,9 @@ export const LAYOUT: Record<string, Entry> = {
   'docs/src/examples': { note: 'live examples; each page renders them and shows their ?raw code' },
   'docs/src/lib': { note: 'helpers for the pages (theme tokens)' },
   'docs/src/styles': { note: 'Tailwind entry and docs-only CSS' },
+  eslint: {
+    note: 'the shared lint standard (base.js), its local rules and their tests',
+  },
   scripts: { note: 'build and maintenance scripts: bun scripts/<name>.ts' },
   src: { note: 'the package source; everything but src/test ships', children: 'listed' },
   'src/components': { note: 'one folder per component family', children: 'pattern' },

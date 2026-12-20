@@ -1,7 +1,14 @@
 import { defineConfig } from 'vitest/config';
 
-// Two test projects, each with its own config file so their Solid compiler
-// settings never mix: browser-compiled components vs server-rendered HTML.
+// Test projects, each with its own config so their Solid compiler settings
+// never mix: browser-compiled components vs server-rendered HTML. The local
+// lint rules run in plain Node, with no Solid compiler at all.
 export default defineConfig({
-  test: { projects: ['./vitest.dom.config.ts', './vitest.ssr.config.ts'] },
+  test: {
+    projects: [
+      './vitest.dom.config.ts',
+      './vitest.ssr.config.ts',
+      { test: { name: 'eslint', environment: 'node', include: ['eslint/**/*.test.ts'] } },
+    ],
+  },
 });
