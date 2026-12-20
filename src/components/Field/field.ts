@@ -43,6 +43,6 @@ export const errorClass = 'text-sm font-medium text-destructive';
  */
 export const inputClass = (...extra: (string | undefined)[]) =>
   cn(
-    'flex h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow,border-color] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-offset-0 disabled:cursor-not-allowed disabled:opacity-50 data-disabled:opacity-50 aria-invalid:border-2 aria-invalid:border-destructive data-invalid:border-2 data-invalid:border-destructive md:text-sm dark:bg-input/30',
+    'flex h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow,border-color] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-offset-0 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-2 aria-invalid:border-destructive data-disabled:opacity-50 data-invalid:border-2 data-invalid:border-destructive md:text-sm dark:bg-input/30',
     ...extra,
   );

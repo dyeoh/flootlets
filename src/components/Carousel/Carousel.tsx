@@ -262,7 +262,7 @@ function Content(props: JSX.HTMLAttributes<HTMLDivElement>) {
       ref={track}
       data-slot="carousel-content"
       class={cn(
-        'flex snap-x snap-mandatory gap-(--gap) overflow-x-auto overscroll-x-contain [scrollbar-width:none] [--gap:calc(var(--spacing)*3)] [--per-page:1] sm:[--per-page:2] min-[56rem]:[--per-page:3] min-[72rem]:[--per-page:4] [&::-webkit-scrollbar]:hidden',
+        'flex snap-x snap-mandatory [scrollbar-width:none] gap-(--gap) overflow-x-auto overscroll-x-contain [--gap:calc(var(--spacing)*3)] [--per-page:1] sm:[--per-page:2] min-[56rem]:[--per-page:3] min-[72rem]:[--per-page:4] [&::-webkit-scrollbar]:hidden',
         props.class,
       )}
       tabindex="0"

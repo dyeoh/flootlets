@@ -89,7 +89,7 @@ export function QuantityStepper(props: QuantityStepperProps) {
       validationState={validationState(props.error)}
     >
       <KNumberField.Label class={labelClass(props.hideLabel)}>{props.label}</KNumberField.Label>
-      <div class="inline-flex w-fit items-stretch rounded-md border border-input bg-transparent shadow-xs focus-within:border-ring group-data-disabled/stepper:opacity-50 group-data-invalid/stepper:border-2 group-data-invalid/stepper:border-destructive dark:bg-input/30">
+      <div class="inline-flex w-fit items-stretch rounded-md border border-input bg-transparent shadow-xs group-data-disabled/stepper:opacity-50 group-data-invalid/stepper:border-2 group-data-invalid/stepper:border-destructive focus-within:border-ring dark:bg-input/30">
         <KNumberField.DecrementTrigger
           class={triggerClass}
           aria-label={props.labels?.decrement ?? `Decrease ${props.label.toLowerCase()}`}

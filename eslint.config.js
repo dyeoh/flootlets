@@ -33,7 +33,6 @@ export default [
       'flootlets/require-data-slot': 'off',
       'jsx-a11y-x/no-interactive-element-to-noninteractive-role': 'off',
       'jsx-a11y-x/no-noninteractive-tabindex': 'off',
-      'better-tailwindcss/enforce-consistent-class-order': 'off',
       'better-tailwindcss/no-restricted-classes': 'off',
       'tsdoc/syntax': 'off',
       'jsdoc/require-jsdoc': 'off',
