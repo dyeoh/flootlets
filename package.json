@@ -104,6 +104,7 @@
     }
   },
   "simple-git-hooks": {
-    "commit-msg": "bunx --no-install commitlint --edit \"$1\""
+    "commit-msg": "bunx --no-install commitlint --edit \"$1\"",
+    "pre-push": "sh scripts/pre-push.sh \"$@\""
   }
 }
