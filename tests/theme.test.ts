@@ -3,8 +3,10 @@
 // parser behind `bun run check:theme` reads the formats shadcn themes use.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+
 import { compile } from '@tailwindcss/node';
 import { describe, expect, test } from 'vitest';
+
 import {
   check,
   collect,

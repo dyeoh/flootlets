@@ -3,9 +3,10 @@
  * the only signal: the text says what it means. Variants follow shadcn/ui,
  * plus success and warning.
  */
-import { cva, type VariantProps } from 'class-variance-authority';
 import type { JSX } from '@solidjs/web';
+import { cva, type VariantProps } from 'class-variance-authority';
 import { omit } from 'solid-js';
+
 import { cn } from '../../lib/utils';
 
 export const badgeVariants = cva(

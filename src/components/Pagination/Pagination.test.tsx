@@ -1,8 +1,9 @@
 import { render, screen } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test, vi } from 'vitest';
+
 import { expectNoAxeViolations } from '../../test/axe';
-import { Pagination, pageWindow } from './Pagination';
+import { pageWindow, Pagination } from './Pagination';
 
 describe('Pagination', () => {
   test('page window: current ±1, widened at the ends', () => {

@@ -6,9 +6,10 @@
  * a form by accident; `loading` keeps the button focusable and its width
  * stable, blocks clicks and sets aria-busy; there's always a focus ring.
  */
-import { cva, type VariantProps } from 'class-variance-authority';
 import type { JSX } from '@solidjs/web';
+import { cva, type VariantProps } from 'class-variance-authority';
 import { createMemo, omit, Show } from 'solid-js';
+
 import { cn } from '../../lib/utils';
 import { Spinner } from '../Spinner/Spinner';
 

@@ -1,5 +1,5 @@
-import { defineConfig } from 'vite';
 import solid from '@solidjs/vite-plugin';
+import { defineConfig } from 'vite';
 
 // Dependencies are never bundled: apps provide their own single copy.
 const external = [

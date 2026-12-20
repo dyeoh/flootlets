@@ -4,6 +4,7 @@
  */
 import type { JSX } from '@solidjs/web';
 import { omit, Show } from 'solid-js';
+
 import { cn } from '../../lib/utils';
 
 export interface LinkProps extends JSX.AnchorHTMLAttributes<HTMLAnchorElement> {

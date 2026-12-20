@@ -2,9 +2,10 @@
  * Spinner: shows that something is loading. Announced to screen readers as a
  * status unless `decorative` (e.g. inside a button that already says so).
  */
-import { cva, type VariantProps } from 'class-variance-authority';
 import type { JSX } from '@solidjs/web';
+import { cva, type VariantProps } from 'class-variance-authority';
 import { omit, Show } from 'solid-js';
+
 import { cn } from '../../lib/utils';
 
 export const spinnerVariants = cva('inline-flex shrink-0 align-middle', {

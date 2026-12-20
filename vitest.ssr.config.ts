@@ -1,5 +1,5 @@
-import { defineProject } from 'vitest/config';
 import solid from '@solidjs/vite-plugin';
+import { defineProject } from 'vitest/config';
 
 // Components rendered to HTML on the server, the way Astro does it. With
 // `environment: 'node'` the plugin compiles JSX for the server and resolves

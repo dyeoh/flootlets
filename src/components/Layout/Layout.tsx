@@ -3,11 +3,12 @@
  * (responsive columns). Gaps are steps on Tailwind's spacing scale; a gap-*
  * class passed in `class` overrides them.
  */
-import { cva, type VariantProps } from 'class-variance-authority';
 import type { JSX } from '@solidjs/web';
+import { cva, type VariantProps } from 'class-variance-authority';
 import { omit } from 'solid-js';
-import { cn } from '../../lib/utils';
+
 import { type Space, space } from '../../lib/space';
+import { cn } from '../../lib/utils';
 
 interface GapProps {
   /** Spacing step between children: gap={4} is Tailwind's gap-4 (1rem). */

@@ -4,6 +4,7 @@
  */
 import * as KCheckbox from '@kobalte/core/checkbox';
 import { Show } from 'solid-js';
+
 import { CheckIcon } from '../../lib/icons';
 import { cn } from '../../lib/utils';
 import {

@@ -2,7 +2,9 @@
 // a component that exists but isn't exported is invisible to apps.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+
 import { expect, test } from 'vitest';
+
 import * as flootlets from '../src';
 
 test('every exported component and helper is exported from src/index.ts', () => {

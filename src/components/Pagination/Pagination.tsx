@@ -13,6 +13,7 @@
  */
 import type { JSX } from '@solidjs/web';
 import { For, omit, Show } from 'solid-js';
+
 import { ChevronLeftIcon, ChevronRightIcon, EllipsisIcon } from '../../lib/icons';
 import { cn } from '../../lib/utils';
 import { buttonVariants } from '../Button/Button';

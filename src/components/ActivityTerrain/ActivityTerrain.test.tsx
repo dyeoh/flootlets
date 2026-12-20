@@ -6,6 +6,7 @@ import { fireEvent, render, screen, within } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
 import { createSignal, flush } from 'solid-js';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+
 import { expectNoAxeViolations } from '../../test/axe';
 import { ActivityTerrain } from './ActivityTerrain';
 

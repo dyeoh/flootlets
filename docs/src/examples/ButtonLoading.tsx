@@ -1,5 +1,5 @@
-import { createSignal } from 'solid-js';
 import { Button } from 'flootlets';
+import { createSignal } from 'solid-js';
 
 // Press it: the button stays focused and keeps its width while busy.
 export default function ButtonLoading() {

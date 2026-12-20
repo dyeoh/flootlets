@@ -7,9 +7,10 @@
  *
  * The animation pauses automatically when the user prefers reduced motion.
  */
-import { cva, type VariantProps } from 'class-variance-authority';
 import type { JSX } from '@solidjs/web';
+import { cva, type VariantProps } from 'class-variance-authority';
 import { createSignal, omit, onSettled, Repeat } from 'solid-js';
+
 import { cn } from '../../lib/utils';
 
 export const marqueeVariants = cva('group relative flex gap-(--marquee-gap) overflow-hidden', {

@@ -4,7 +4,9 @@
 // smoke test (bun run registry:smoke) then installs it into a real app.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+
 import { describe, expect, test } from 'vitest';
+
 import { CATEGORIES, componentSidebar } from '../docs/sidebar.mjs';
 import { buildRegistry, readRegistry } from '../scripts/build-registry';
 

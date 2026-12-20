@@ -5,6 +5,7 @@
  */
 import * as KSelect from '@kobalte/core/select';
 import { Show } from 'solid-js';
+
 import { CheckIcon, ChevronDownIcon } from '../../lib/icons';
 import { cn } from '../../lib/utils';
 import {

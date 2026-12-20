@@ -1,5 +1,5 @@
-import { createSignal } from 'solid-js';
 import { Pagination, Stack } from 'flootlets';
+import { createSignal } from 'solid-js';
 
 export default function PaginationExample() {
   const [page, setPage] = createSignal(5);

@@ -39,7 +39,7 @@ export {
 } from './components/Layout/Layout';
 export { Link, type LinkProps } from './components/Link/Link';
 export { Marquee, type MarqueeProps, marqueeVariants } from './components/Marquee/Marquee';
-export { Pagination, type PaginationProps, pageWindow } from './components/Pagination/Pagination';
+export { pageWindow, Pagination, type PaginationProps } from './components/Pagination/Pagination';
 export { Price, type PriceProps, priceVariants } from './components/Price/Price';
 export {
   ProductCard,
@@ -82,7 +82,6 @@ export {
   VisuallyHidden,
   type VisuallyHiddenProps,
 } from './components/VisuallyHidden/VisuallyHidden';
-
 export { currencyDigits, formatMoney, type Money } from './lib/money';
 export { type Space } from './lib/space';
 export { cn } from './lib/utils';

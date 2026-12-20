@@ -1,5 +1,6 @@
 // The grid, camera and hit testing are pure functions, tested without a DOM.
 import { describe, expect, test } from 'vitest';
+
 import {
   buildGrid,
   cellAt,

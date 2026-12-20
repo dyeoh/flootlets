@@ -4,6 +4,7 @@
  */
 import type { JSX } from '@solidjs/web';
 import { omit } from 'solid-js';
+
 import { cn } from '../../lib/utils';
 
 export type VisuallyHiddenProps = JSX.HTMLAttributes<HTMLSpanElement>;

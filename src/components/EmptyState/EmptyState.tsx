@@ -2,8 +2,9 @@
  * EmptyState: what to show when there's nothing to show yet, like an empty
  * cart or a search with no results, with a way forward.
  */
-import { omit, Show } from 'solid-js';
 import { Dynamic, type JSX } from '@solidjs/web';
+import { omit, Show } from 'solid-js';
+
 import { cn } from '../../lib/utils';
 
 export interface EmptyStateProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>, 'title'> {

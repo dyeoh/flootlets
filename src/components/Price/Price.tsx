@@ -5,11 +5,12 @@
  * Pass the same `locale` everywhere the price renders (server and browser);
  * see formatMoney.
  */
-import { cva, type VariantProps } from 'class-variance-authority';
 import type { JSX } from '@solidjs/web';
+import { cva, type VariantProps } from 'class-variance-authority';
 import { omit, Show } from 'solid-js';
-import { cn } from '../../lib/utils';
+
 import { formatMoney, type Money } from '../../lib/money';
+import { cn } from '../../lib/utils';
 
 /** The current price; a sale turns it the destructive colour. */
 export const priceVariants = cva('font-semibold in-data-sale:text-destructive', {

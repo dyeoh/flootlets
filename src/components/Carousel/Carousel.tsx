@@ -19,6 +19,7 @@
  */
 import type { JSX } from '@solidjs/web';
 import { createContext, createSignal, For, omit, onSettled, Show, useContext } from 'solid-js';
+
 import { ChevronLeftIcon, ChevronRightIcon } from '../../lib/icons';
 import { cn } from '../../lib/utils';
 import { buttonVariants } from '../Button/Button';

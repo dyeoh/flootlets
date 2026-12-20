@@ -4,6 +4,7 @@
 // flootlets theme, and fails on any that generates no CSS.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+
 import { compile } from '@tailwindcss/node';
 import { expect, test } from 'vitest';
 

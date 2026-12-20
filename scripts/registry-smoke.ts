@@ -14,6 +14,7 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+
 import { buildRegistry, readRegistry } from './build-registry';
 
 /** Pinned, so a CLI release can't change what the test checks without us noticing. */

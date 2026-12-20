@@ -1,6 +1,7 @@
 // Marquee: rendering, props, orientation, accessibility.
 import { render } from '@solidjs/testing-library';
 import { describe, expect, test, vi } from 'vitest';
+
 import { expectNoAxeViolations } from '../../test/axe';
 import { Marquee } from './Marquee';
 

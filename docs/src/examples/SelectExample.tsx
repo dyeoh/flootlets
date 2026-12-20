@@ -1,5 +1,5 @@
-import { createSignal } from 'solid-js';
 import { Select, Stack } from 'flootlets';
+import { createSignal } from 'solid-js';
 
 const sizes = [
   { value: 's', label: 'Small' },

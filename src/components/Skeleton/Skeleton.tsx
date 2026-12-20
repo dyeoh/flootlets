@@ -2,9 +2,10 @@
  * Skeleton: a placeholder shape while content loads. Hidden from screen
  * readers; mark the loading region with aria-busy instead.
  */
-import { cva, type VariantProps } from 'class-variance-authority';
 import type { JSX } from '@solidjs/web';
+import { cva, type VariantProps } from 'class-variance-authority';
 import { omit } from 'solid-js';
+
 import { cn } from '../../lib/utils';
 
 export const skeletonVariants = cva(

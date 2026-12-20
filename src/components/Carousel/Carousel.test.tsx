@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
 import { flush, For } from 'solid-js';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+
 import { expectNoAxeViolations } from '../../test/axe';
 import { Carousel } from './Carousel';
 

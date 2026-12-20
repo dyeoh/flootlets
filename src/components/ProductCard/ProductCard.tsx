@@ -15,8 +15,9 @@
  * product name, not a card full of nested links. Actions sit above it, so
  * their own buttons still work. Presentational only: it fetches nothing.
  */
-import { omit } from 'solid-js';
 import { Dynamic, type JSX } from '@solidjs/web';
+import { omit } from 'solid-js';
+
 import { cn } from '../../lib/utils';
 import { Price, type PriceProps } from '../Price/Price';
 import {

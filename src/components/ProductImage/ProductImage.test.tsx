@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library';
 import { describe, expect, test } from 'vitest';
+
 import { productImageUrls as urls } from '../../test/fixtures';
 import { ProductImage } from './ProductImage';
 

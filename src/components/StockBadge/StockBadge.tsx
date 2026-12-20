@@ -3,6 +3,7 @@
  * field gnerkulfloot's storefront API returns (exact counts stay private).
  */
 import { omit } from 'solid-js';
+
 import { Badge, type BadgeProps } from '../Badge/Badge';
 
 export interface StockBadgeProps extends Omit<BadgeProps, 'variant' | 'children'> {

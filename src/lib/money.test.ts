@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+
 import { currencyDigits, formatMoney } from './money';
 
 // Intl joins symbol and number with a no-break space, so a price never wraps

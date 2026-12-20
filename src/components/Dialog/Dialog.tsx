@@ -5,9 +5,10 @@
  * doesn't scroll, and it's labelled by its title.
  */
 import * as KDialog from '@kobalte/core/dialog';
-import { cva, type VariantProps } from 'class-variance-authority';
 import type { JSX } from '@solidjs/web';
+import { cva, type VariantProps } from 'class-variance-authority';
 import { Show } from 'solid-js';
+
 import { closeButtonClass } from '../../lib/classes';
 import { XIcon } from '../../lib/icons';
 import { cn } from '../../lib/utils';

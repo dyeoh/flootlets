@@ -10,6 +10,7 @@
  */
 import * as KNumberField from '@kobalte/core/number-field';
 import { createSignal, Show } from 'solid-js';
+
 import { MinusIcon, PlusIcon } from '../../lib/icons';
 import { cn } from '../../lib/utils';
 import {

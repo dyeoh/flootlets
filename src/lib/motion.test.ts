@@ -1,6 +1,7 @@
 // The motion helpers are pure maths, so the tests run them over simulated
 // frames and check the properties animations rely on.
 import { describe, expect, test } from 'vitest';
+
 import {
   clamp,
   decay,

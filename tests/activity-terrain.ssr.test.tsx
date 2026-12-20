@@ -3,6 +3,7 @@
 // before (or without) any JavaScript. Nothing that needs a browser may run.
 import { renderToString } from '@solidjs/web';
 import { expect, test } from 'vitest';
+
 import { ActivityTerrain } from '../src';
 
 const data = Array.from({ length: 14 }, (_, i) => i + 1);

@@ -4,9 +4,10 @@
  * (role="alert"); other variants politely (role="status"). Variants follow
  * shadcn/ui, plus success and warning.
  */
-import { cva, type VariantProps } from 'class-variance-authority';
 import type { JSX } from '@solidjs/web';
+import { cva, type VariantProps } from 'class-variance-authority';
 import { omit, Show } from 'solid-js';
+
 import { closeButtonClass } from '../../lib/classes';
 import { XIcon } from '../../lib/icons';
 import { cn } from '../../lib/utils';

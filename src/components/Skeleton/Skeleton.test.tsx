@@ -1,5 +1,6 @@
 import { render } from '@solidjs/testing-library';
 import { describe, expect, test } from 'vitest';
+
 import { Skeleton } from './Skeleton';
 
 describe('Skeleton', () => {

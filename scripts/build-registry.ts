@@ -15,6 +15,7 @@
 // --url defaults to the Pages site; the smoke test points it at a local server.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
+
 import { collect, rules, themes } from './check-theme';
 
 const REGISTRY = 'flootlets';

@@ -18,8 +18,6 @@ export default [
     // what a rule reports and deletes its line here. Nothing may be added.
     name: 'flootlets/rollout',
     rules: {
-      'simple-import-sort/imports': 'off',
-      'simple-import-sort/exports': 'off',
       '@typescript-eslint/prefer-regexp-exec': 'off',
       '@typescript-eslint/non-nullable-type-assertion-style': 'off',
       '@typescript-eslint/no-misused-spread': 'off',

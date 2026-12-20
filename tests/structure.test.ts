@@ -6,7 +6,9 @@
 // (PascalCase components, kebab-case everything else) is checked by the lint
 // rules (check-file, in eslint/base.js); this checks where files are.
 import { readFileSync } from 'node:fs';
+
 import { describe, expect, test } from 'vitest';
+
 import { layoutProblems, printTree, repoFiles, treeInAgents } from '../scripts/print-tree';
 
 const files = repoFiles();

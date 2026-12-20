@@ -8,9 +8,10 @@
  * an Alert for that.
  */
 import * as KToast from '@kobalte/core/toast';
-import { cva, type VariantProps } from 'class-variance-authority';
 import type { JSX } from '@solidjs/web';
+import { cva, type VariantProps } from 'class-variance-authority';
 import { createSignal, onSettled, Show } from 'solid-js';
+
 import { closeButtonClass } from '../../lib/classes';
 import { XIcon } from '../../lib/icons';
 

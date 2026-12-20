@@ -1,6 +1,7 @@
 // Every component must render to HTML on the server, as Astro does it.
 import { renderToString } from '@solidjs/web';
 import { describe, expect, test } from 'vitest';
+
 import {
   Badge,
   Button,

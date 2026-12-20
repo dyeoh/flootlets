@@ -1,5 +1,6 @@
-import { For } from 'solid-js';
 import { Carousel, Cluster, ProductCard } from 'flootlets';
+import { For } from 'solid-js';
+
 import { placeholder, products } from './placeholder';
 
 export default function CarouselExample() {
