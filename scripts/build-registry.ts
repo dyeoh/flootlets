@@ -137,7 +137,8 @@ function packageName(specifier: string): string {
 function withHeader(content: string, header: string): string {
   const opening = content.match(/^\/\*[\s\S]*?\*\/\n/)?.[0] ?? '';
   const rest = content.slice(opening.length);
-  const imports = rest.match(/^(?:import[\s\S]*?from '[^']+';\n)*/)?.[0] ?? '';
+  // Blank lines may separate groups of imports (packages, then relative ones).
+  const imports = rest.match(/^(?:\n*import[\s\S]*?from '[^']+';\n)*/)?.[0] ?? '';
   return `${imports}${imports ? '\n' : ''}${header}\n${opening}${rest.slice(imports.length).replace(/^\n/, '')}`;
 }
 
