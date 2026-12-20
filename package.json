@@ -47,7 +47,8 @@
     "docs:types": "bun run --cwd docs sync",
     "format": "prettier --write .",
     "commit": "cz",
-    "prepare": "simple-git-hooks",
+    "prepare": "sh scripts/setup.sh",
+    "setup": "sh scripts/setup.sh",
     "docs:dev": "bun run --cwd docs dev",
     "docs:build": "bun run build && bun run registry:build && bun run --cwd docs build",
     "check:exports": "bun scripts/check-exports.ts",
@@ -104,6 +105,7 @@
     }
   },
   "simple-git-hooks": {
-    "commit-msg": "bunx --no-install commitlint --edit \"$1\""
+    "commit-msg": "bunx --no-install commitlint --edit \"$1\"",
+    "pre-push": "sh scripts/pre-push.sh \"$@\""
   }
 }

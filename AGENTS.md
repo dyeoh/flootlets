@@ -388,6 +388,25 @@ write it by hand. A `commit-msg` hook (commitlint) rejects anything else.
 Before committing: `bun run lint && bun run typecheck && bun run test && bun run docs:build`.
 CI runs the same, plus `check:exports`, the registry smoke test and commitlint on pull requests.
 
+History on `main` is linear: pull requests are squash-merged, so the **PR
+title** becomes the commit on `main` that release-please reads, and must be a
+Conventional Commit too. Rebase, never merge. `bun install` (or `bun run
+setup`) installs the git hooks and makes `git pull` and `git merge`
+fast-forward only in this clone.
+
+### Rules and what enforces them
+
+| Rule                                                        | Enforced by                                               | Configured in                                                                                  |
+| ----------------------------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Commit messages are Conventional Commits                    | commitlint: `commit-msg` hook, and CI on the PR's commits | `commitlint.config.js`, `simple-git-hooks` in `package.json`, `.github/workflows/ci.yml`       |
+| PR titles are Conventional Commits                          | commitlint on the title, in CI's `check` job              | `.github/workflows/ci.yml` ("Lint pull request title")                                         |
+| Linear history, no merge commits                            | GitHub ruleset on `main` (squash only, PR required)       | GitHub repository settings                                                                     |
+|                                                             | `pre-push` hook refuses merge commits and pushes to main  | `scripts/pre-push.sh`, `simple-git-hooks` in `package.json`                                    |
+|                                                             | `pull.ff only` and `merge.ff only` in the clone           | `scripts/setup.sh` (run by `prepare` / `bun run setup`)                                        |
+| Versions and changelog come from commits, never hand-edited | release-please Release PR                                 | `.github/workflows/release.yml`, `release-please-config.json`, `.release-please-manifest.json` |
+| Lint, formatting, types, tests, build, exports, docs build  | CI `check` job (required check)                           | `.github/workflows/ci.yml`, `eslint.config.js`, `.prettierrc.json`, `vitest*.config.ts`        |
+| Registry items install and build in a real app              | CI `registry-smoke` job (required check)                  | `.github/workflows/ci.yml`, `scripts/registry-smoke.ts`                                        |
+
 ## 8. Releases
 
 Versions come from the commits; nobody edits `version` by hand.
