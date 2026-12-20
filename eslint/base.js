@@ -6,9 +6,9 @@
  * where components and helpers live, whether type information is available,
  * and the Tailwind entry point.
  *
- * Every rule here is one AGENTS.md used to ask people to remember. Each block
- * says why it is on; rules left off say why too, so nobody turns them back on
- * without knowing what they cost.
+ * Most rules here replace a line of AGENTS.md that asked people to remember
+ * something. Each block says why it is on; rules left off say why too, so
+ * nobody turns them back on without knowing what they cost.
  *
  * @example
  * ```js
@@ -25,7 +25,7 @@
 import comments from '@eslint-community/eslint-plugin-eslint-comments/configs';
 import tailwind from 'eslint-plugin-better-tailwindcss';
 import checkFile from 'eslint-plugin-check-file';
-import { importX } from 'eslint-plugin-import-x';
+import { createNodeResolver, importX } from 'eslint-plugin-import-x';
 import jsdoc from 'eslint-plugin-jsdoc';
 import a11y from 'eslint-plugin-jsx-a11y-x';
 import simpleImportSort from 'eslint-plugin-simple-import-sort';
@@ -51,6 +51,8 @@ export const flootletsPlugin = {
  * @property {string} [lib] Folder of pure helpers, which must never import components.
  * @property {string} [source] Folder of shipped code, where `console.log` is banned.
  * @property {string[]} [tests] Globs of test files and test helpers.
+ * @property {string[]} [tooling] Globs of code that never ships (scripts, configs,
+ *   the docs site), which may import devDependencies as tests do.
  * @property {string[]} [kebabCase] Globs of further files named in kebab-case
  *   (scripts, suites), beside everything in `source` outside `components`.
  * @property {string[]} [untyped] Globs linted without type information (files outside every tsconfig).
@@ -78,6 +80,7 @@ const DEFAULT_PATHS = {
   lib: 'src/lib',
   source: 'src',
   tests: ['**/*.test.{ts,tsx}', 'src/test/**', 'tests/**'],
+  tooling: ['scripts/**', 'eslint/**', 'docs/**', '*.config.{js,mjs,ts}'],
   kebabCase: ['scripts/**/*.{ts,js,mjs}', 'tests/*.{ts,tsx}', 'eslint/**/*.js'],
   untyped: [],
 };
@@ -154,13 +157,7 @@ export function flootletsEslint(options = {}) {
   const config = [
     {
       name: 'flootlets/ignores',
-      ignores: [
-        '**/dist/**',
-        '**/.astro/**',
-        '**/node_modules/**',
-        'docs/public/r/**',
-        ...(options.ignores ?? []),
-      ],
+      ignores: ['**/dist/**', '**/.astro/**', '**/node_modules/**', ...(options.ignores ?? [])],
     },
     {
       name: 'flootlets/linter',
@@ -308,12 +305,27 @@ export function flootletsEslint(options = {}) {
     },
 
     // Imports: one order everywhere (autofixed), each module imported once,
-    // no cycles, and only packages package.json declares.
+    // no cycles, and shipped code imports only what package.json lists as a
+    // dependency (a devDependency isn't installed for the apps that use it).
     {
       name: 'flootlets/imports',
       files: ['**/*.{ts,tsx,js,mjs}'],
       plugins: { 'simple-import-sort': simpleImportSort, 'import-x': importX },
+      settings: {
+        // import-x reads the files an import points at to follow cycles;
+        // it needs to know they are TypeScript.
+        'import-x/extensions': ['.ts', '.tsx', '.js', '.mjs'],
+        'import-x/parsers': { '@typescript-eslint/parser': ['.ts', '.tsx'] },
+        'import-x/resolver-next': [
+          createNodeResolver({ extensions: ['.ts', '.tsx', '.js', '.mjs', '.d.ts'] }),
+        ],
+      },
       rules: {
+        'import-x/no-cycle': 'error',
+        'import-x/no-extraneous-dependencies': [
+          'error',
+          { devDependencies: [...paths.tests, ...paths.tooling] },
+        ],
         'simple-import-sort/imports': 'error',
         'simple-import-sort/exports': 'error',
         'import-x/no-duplicates': ['error', { 'prefer-inline': true }],

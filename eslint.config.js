@@ -5,6 +5,8 @@ import { flootletsEslint } from './eslint/base.js';
 export default [
   ...flootletsEslint({
     tsconfigRootDir: import.meta.dirname,
+    // Registry JSON built from registry.json by `bun run registry:build`.
+    ignores: ['docs/public/r/**'],
     tailwind: { entryPoint: 'eslint/tailwind.css' },
     a11yComponents: { Link: 'a' },
     paths: {
