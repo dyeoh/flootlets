@@ -70,7 +70,6 @@ export function Button(props: ButtonProps) {
   // (Kobalte passes one when this Button is a dialog's trigger).
   const inert = createMemo(() => Boolean(props.loading || props.disabled));
   const attrs = () => ({
-    'data-slot': 'button',
     'data-variant': props.variant ?? 'default',
     'data-size': props.size ?? 'default',
     'data-loading': props.loading ? '' : undefined,
@@ -110,6 +109,7 @@ export function Button(props: ButtonProps) {
       when={props.href !== undefined}
       fallback={
         <button
+          data-slot="button"
           {...attrs()}
           {...(rest as JSX.ButtonHTMLAttributes<HTMLButtonElement>)}
           // Without `href` the caller's props are the button shape.
@@ -129,6 +129,7 @@ export function Button(props: ButtonProps) {
       }
     >
       <a
+        data-slot="button"
         {...attrs()}
         {...(rest as JSX.AnchorHTMLAttributes<HTMLAnchorElement>)}
         href={inert() ? undefined : props.href}
