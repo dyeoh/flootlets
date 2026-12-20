@@ -1,9 +1,23 @@
 // Shared setup for the `dom` test project.
 import { afterEach } from 'vitest';
-import { cleanup } from '@solidjs/testing-library';
+import { cleanup, configure } from '@solidjs/testing-library';
 import '@testing-library/jest-dom/vitest';
+import { flush } from 'solid-js';
 
 afterEach(() => cleanup());
+
+// Solid 2 applies signal writes in a batch on the next microtask, so right
+// after `fireEvent.click(...)` the DOM would still show the old state. Flush
+// once each fired event has been handled, so a test can assert straight away
+// (React Testing Library does the same with `act`). Tests that write a signal
+// themselves still call `flush()` or wait.
+configure({
+  eventWrapper: (fire) => {
+    const result = fire();
+    flush();
+    return result;
+  },
+});
 
 // jsdom has no matchMedia (used for prefers-color-scheme / reduced motion).
 // Always "no match"; tests needing a specific answer stub it themselves.
@@ -36,6 +50,10 @@ if (!Element.prototype.hasPointerCapture) {
   Element.prototype.setPointerCapture = () => {};
   Element.prototype.releasePointerCapture = () => {};
 }
+
+// jsdom's window.scrollTo only logs "Not implemented"; Kobalte 2 calls it
+// when a dialog closes, to put the page back where it was.
+window.scrollTo = () => {};
 
 // jsdom has no Element.scrollTo (every real browser does).
 if (!Element.prototype.scrollTo) {

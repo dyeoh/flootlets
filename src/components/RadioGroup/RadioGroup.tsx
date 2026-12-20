@@ -3,7 +3,7 @@
  * pickup. Arrow keys move between options, as screen-reader users expect.
  */
 import * as KRadioGroup from '@kobalte/core/radio-group';
-import { For, Show, splitProps } from 'solid-js';
+import { For, Show } from 'solid-js';
 import { cn } from '../../lib/utils';
 import {
   descriptionClass,
@@ -30,46 +30,31 @@ export interface RadioGroupProps extends FieldProps {
 }
 
 export function RadioGroup(props: RadioGroupProps) {
-  const [local] = splitProps(props, [
-    'options',
-    'value',
-    'defaultValue',
-    'onChange',
-    'orientation',
-    'label',
-    'hideLabel',
-    'description',
-    'error',
-    'required',
-    'disabled',
-    'name',
-    'class',
-  ]);
   return (
     <KRadioGroup.Root
       data-slot="radio-group"
-      class={cn(fieldClass, local.class)}
-      data-required={local.required ? '' : undefined}
-      value={local.value}
-      defaultValue={local.defaultValue}
-      onChange={local.onChange}
-      orientation={local.orientation ?? 'vertical'}
-      name={local.name}
-      required={local.required}
-      disabled={local.disabled}
-      validationState={validationState(local.error)}
+      class={cn(fieldClass, props.class)}
+      data-required={props.required ? '' : undefined}
+      value={props.value}
+      defaultValue={props.defaultValue}
+      onChange={props.onChange}
+      orientation={props.orientation ?? 'vertical'}
+      name={props.name}
+      required={props.required}
+      disabled={props.disabled}
+      validationState={validationState(props.error)}
     >
-      <KRadioGroup.Label class={labelClass(local.hideLabel)}>{local.label}</KRadioGroup.Label>
-      <Show when={local.description}>
+      <KRadioGroup.Label class={labelClass(props.hideLabel)}>{props.label}</KRadioGroup.Label>
+      <Show when={props.description}>
         <KRadioGroup.Description class={descriptionClass}>
-          {local.description}
+          {props.description}
         </KRadioGroup.Description>
       </Show>
       <div
         class="flex flex-col gap-3 data-[orientation=horizontal]:flex-row data-[orientation=horizontal]:flex-wrap data-[orientation=horizontal]:gap-6"
-        data-orientation={local.orientation ?? 'vertical'}
+        data-orientation={props.orientation ?? 'vertical'}
       >
-        <For each={local.options}>
+        <For each={props.options}>
           {(option) => (
             <KRadioGroup.Item
               value={option.value}
@@ -95,7 +80,7 @@ export function RadioGroup(props: RadioGroupProps) {
           )}
         </For>
       </div>
-      <KRadioGroup.ErrorMessage class={errorClass}>{local.error}</KRadioGroup.ErrorMessage>
+      <KRadioGroup.ErrorMessage class={errorClass}>{props.error}</KRadioGroup.ErrorMessage>
     </KRadioGroup.Root>
   );
 }

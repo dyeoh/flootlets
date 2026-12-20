@@ -6,7 +6,8 @@
  */
 import * as KDialog from '@kobalte/core/dialog';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { type JSX, Show, splitProps } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { Show } from 'solid-js';
 import { closeButtonClass } from '../../lib/classes';
 import { XIcon } from '../../lib/icons';
 import { cn } from '../../lib/utils';
@@ -22,6 +23,15 @@ export const dialogVariants = cva(
   },
 );
 
+/**
+ * Button props for the dialog's trigger. The few that Kobalte's trigger reads
+ * itself (`disabled`, `type`, `tabindex`, `ref`) take its plain types: a
+ * boolean or a string, without the `false` / `""` forms Solid's own types use
+ * for "leave the attribute off". `onClick` is Kobalte's: it opens the dialog.
+ */
+type DialogTriggerButtonProps = Omit<ButtonAsButtonProps, keyof KDialog.DialogTriggerCommonProps> &
+  Partial<Omit<KDialog.DialogTriggerCommonProps<HTMLButtonElement>, 'onClick'>>;
+
 export interface DialogProps extends VariantProps<typeof dialogVariants> {
   /** The dialog's heading; also its accessible name. */
   title: string;
@@ -36,33 +46,20 @@ export interface DialogProps extends VariantProps<typeof dialogVariants> {
    * A button that opens the dialog, e.g. { children: 'Remove', variant: 'destructive' }.
    * Leave it out to open the dialog yourself with `open`.
    */
-  trigger?: Omit<ButtonAsButtonProps, 'onClick'>;
+  trigger?: DialogTriggerButtonProps;
   /** Close button label, for translation. */
   closeLabel?: string;
   class?: string;
 }
 
 export function Dialog(props: DialogProps) {
-  const [local] = splitProps(props, [
-    'title',
-    'description',
-    'children',
-    'footer',
-    'open',
-    'defaultOpen',
-    'onOpenChange',
-    'trigger',
-    'size',
-    'closeLabel',
-    'class',
-  ]);
   return (
     <KDialog.Root
-      open={local.open}
-      defaultOpen={local.defaultOpen}
-      onOpenChange={local.onOpenChange}
+      open={props.open}
+      defaultOpen={props.defaultOpen}
+      onOpenChange={props.onOpenChange}
     >
-      <Show when={local.trigger}>
+      <Show when={props.trigger}>
         {(trigger) => <KDialog.Trigger as={Button} {...trigger()} />}
       </Show>
       <KDialog.Portal>
@@ -73,34 +70,34 @@ export function Dialog(props: DialogProps) {
         <div class="pointer-events-none fixed inset-0 z-50 grid place-items-center p-4">
           <KDialog.Content
             data-slot="dialog"
-            data-size={local.size ?? 'default'}
-            class={cn(dialogVariants({ size: local.size }), local.class)}
+            data-size={props.size ?? 'default'}
+            class={cn(dialogVariants({ size: props.size }), props.class)}
           >
             <header class="flex items-start justify-between gap-4">
               <KDialog.Title class="m-0 text-lg leading-tight font-semibold">
-                {local.title}
+                {props.title}
               </KDialog.Title>
               <KDialog.CloseButton
                 class={closeButtonClass}
-                aria-label={local.closeLabel ?? 'Close'}
+                aria-label={props.closeLabel ?? 'Close'}
               >
                 <XIcon />
               </KDialog.CloseButton>
             </header>
-            <Show when={local.description}>
+            <Show when={props.description}>
               <KDialog.Description class="-mt-2 text-sm text-muted-foreground">
-                {local.description}
+                {props.description}
               </KDialog.Description>
             </Show>
-            <Show when={local.children}>
-              <div data-slot="dialog-body">{local.children}</div>
+            <Show when={props.children}>
+              <div data-slot="dialog-body">{props.children}</div>
             </Show>
-            <Show when={local.footer}>
+            <Show when={props.footer}>
               <footer
                 data-slot="dialog-footer"
                 class="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-end"
               >
-                {local.footer}
+                {props.footer}
               </footer>
             </Show>
           </KDialog.Content>

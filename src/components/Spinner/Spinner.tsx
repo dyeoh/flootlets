@@ -3,7 +3,8 @@
  * status unless `decorative` (e.g. inside a button that already says so).
  */
 import { cva, type VariantProps } from 'class-variance-authority';
-import { type JSX, Show, splitProps } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { omit, Show } from 'solid-js';
 import { cn } from '../../lib/utils';
 
 export const spinnerVariants = cva('inline-flex shrink-0 align-middle', {
@@ -22,19 +23,19 @@ export interface SpinnerProps
 }
 
 export function Spinner(props: SpinnerProps) {
-  const [local, rest] = splitProps(props, ['label', 'size', 'decorative', 'class']);
+  const rest = omit(props, 'label', 'size', 'decorative', 'class');
   return (
     <span
       data-slot="spinner"
-      class={cn(spinnerVariants({ size: local.size }), local.class)}
-      role={local.decorative ? undefined : 'status'}
-      aria-hidden={local.decorative ? 'true' : undefined}
+      class={cn(spinnerVariants({ size: props.size }), props.class)}
+      role={props.decorative ? undefined : 'status'}
+      aria-hidden={props.decorative ? 'true' : undefined}
       {...rest}
     >
       {/* A slow pulse instead of spinning for people who prefer reduced motion. */}
       <span class="size-full animate-spin rounded-full border-2 border-current border-e-transparent motion-reduce:animate-pulse motion-reduce:border-e-current" />
-      <Show when={!local.decorative}>
-        <span class="sr-only">{local.label ?? 'Loading'}</span>
+      <Show when={!props.decorative}>
+        <span class="sr-only">{props.label ?? 'Loading'}</span>
       </Show>
     </span>
   );

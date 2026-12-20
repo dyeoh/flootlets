@@ -3,7 +3,8 @@
  * built on Kobalte's TextField (labels, descriptions and aria-invalid wired up).
  */
 import * as KTextField from '@kobalte/core/text-field';
-import { type ComponentProps, type JSX, Show, splitProps } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { type ComponentProps, omit, Show } from 'solid-js';
 import { cn } from '../../lib/utils';
 import {
   descriptionClass,
@@ -43,32 +44,32 @@ export interface TextFieldProps
 
 /** A single-line text input. Extra attributes (type, autocomplete, inputmode…) go to the <input>. */
 export function TextField(props: TextFieldProps) {
-  const [local, input] = splitProps(props, FIELD_KEYS);
+  const input = omit(props, ...FIELD_KEYS);
   return (
     <KTextField.Root
       data-slot="text-field"
-      class={cn(fieldClass, local.class)}
-      data-required={local.required ? '' : undefined}
-      value={local.value}
-      defaultValue={local.defaultValue}
-      onChange={local.onChange}
-      name={local.name}
-      required={local.required}
-      disabled={local.disabled}
-      validationState={validationState(local.error)}
+      class={cn(fieldClass, props.class)}
+      data-required={props.required ? '' : undefined}
+      value={props.value}
+      defaultValue={props.defaultValue}
+      onChange={props.onChange}
+      name={props.name}
+      required={props.required}
+      disabled={props.disabled}
+      validationState={validationState(props.error)}
     >
-      <KTextField.Label class={labelClass(local.hideLabel)}>{local.label}</KTextField.Label>
+      <KTextField.Label class={labelClass(props.hideLabel)}>{props.label}</KTextField.Label>
       {/* Solid types event targets precisely; Kobalte's polymorphic parts use Element. */}
       <KTextField.Input
         class={inputClass()}
         {...(input as ComponentProps<typeof KTextField.Input>)}
       />
-      <Show when={local.description}>
+      <Show when={props.description}>
         <KTextField.Description class={descriptionClass}>
-          {local.description}
+          {props.description}
         </KTextField.Description>
       </Show>
-      <KTextField.ErrorMessage class={errorClass}>{local.error}</KTextField.ErrorMessage>
+      <KTextField.ErrorMessage class={errorClass}>{props.error}</KTextField.ErrorMessage>
     </KTextField.Root>
   );
 }
@@ -84,32 +85,32 @@ export interface TextAreaProps
 
 /** A multi-line text input, e.g. order notes. */
 export function TextArea(props: TextAreaProps) {
-  const [local, textarea] = splitProps(props, [...FIELD_KEYS, 'autoResize']);
+  const textarea = omit(props, ...FIELD_KEYS, 'autoResize');
   return (
     <KTextField.Root
       data-slot="text-area"
-      class={cn(fieldClass, local.class)}
-      data-required={local.required ? '' : undefined}
-      value={local.value}
-      defaultValue={local.defaultValue}
-      onChange={local.onChange}
-      name={local.name}
-      required={local.required}
-      disabled={local.disabled}
-      validationState={validationState(local.error)}
+      class={cn(fieldClass, props.class)}
+      data-required={props.required ? '' : undefined}
+      value={props.value}
+      defaultValue={props.defaultValue}
+      onChange={props.onChange}
+      name={props.name}
+      required={props.required}
+      disabled={props.disabled}
+      validationState={validationState(props.error)}
     >
-      <KTextField.Label class={labelClass(local.hideLabel)}>{local.label}</KTextField.Label>
+      <KTextField.Label class={labelClass(props.hideLabel)}>{props.label}</KTextField.Label>
       <KTextField.TextArea
         class={inputClass('h-auto min-h-24 resize-y py-2')}
-        autoResize={local.autoResize}
+        autoResize={props.autoResize}
         {...(textarea as ComponentProps<typeof KTextField.TextArea>)}
       />
-      <Show when={local.description}>
+      <Show when={props.description}>
         <KTextField.Description class={descriptionClass}>
-          {local.description}
+          {props.description}
         </KTextField.Description>
       </Show>
-      <KTextField.ErrorMessage class={errorClass}>{local.error}</KTextField.ErrorMessage>
+      <KTextField.ErrorMessage class={errorClass}>{props.error}</KTextField.ErrorMessage>
     </KTextField.Root>
   );
 }

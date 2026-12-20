@@ -24,16 +24,16 @@
  * `onFlatChange` and shows whatever `flat` says. Leave `flat` out and the
  * component keeps the state itself, starting from `defaultFlat`.
  */
+import type { JSX } from '@solidjs/web';
 import {
   createEffect,
   createMemo,
   createSignal,
   createUniqueId,
+  flush,
   For,
-  type JSX,
-  onCleanup,
-  onMount,
-  splitProps,
+  omit,
+  onSettled,
 } from 'solid-js';
 import {
   clamp,
@@ -365,7 +365,8 @@ function onMediaChange(query: MediaQueryList | undefined, listener: () => void):
  * data table carry the same numbers as text.
  */
 export function ActivityTerrain(props: ActivityTerrainProps) {
-  const [local, rest] = splitProps(props, [
+  const rest = omit(
+    props,
     'data',
     'endDate',
     'title',
@@ -376,34 +377,35 @@ export function ActivityTerrain(props: ActivityTerrainProps) {
     'onFlatChange',
     'labels',
     'class',
-  ]);
+  );
   const titleId = createUniqueId();
   const hintId = createUniqueId();
   let canvas!: HTMLCanvasElement;
 
-  const labels = createMemo(() => ({ ...DEFAULT_LABELS, ...local.labels }));
-  const title = () => local.title ?? 'Activity';
-  const unit = () => local.unit ?? DEFAULT_UNIT;
-  const grid = createMemo(() => buildGrid(local.data, local.endDate));
-  const dates = createMemo(() => createDateLabels(local.locale));
-  const numbers = createMemo(() => intl((l) => new Intl.NumberFormat(l), local.locale));
-  const plurals = createMemo(() => intl((l) => new Intl.PluralRules(l), local.locale));
+  const labels = createMemo(() => ({ ...DEFAULT_LABELS, ...props.labels }));
+  const title = () => props.title ?? 'Activity';
+  const unit = () => props.unit ?? DEFAULT_UNIT;
+  const grid = createMemo(() => buildGrid(props.data, props.endDate));
+  const dates = createMemo(() => createDateLabels(props.locale));
+  const numbers = createMemo(() => intl((l) => new Intl.NumberFormat(l), props.locale));
+  const plurals = createMemo(() => intl((l) => new Intl.PluralRules(l), props.locale));
   const weekdays = createMemo(() => weekdayMarks(dates()));
   const months = createMemo(() => monthMarks(grid(), dates()));
 
   // The three pieces of state the DOM shows. Everything per-frame is in the simulation.
-  const [ownFlat, setOwnFlat] = createSignal(local.defaultFlat ?? false);
+  // Seeded from `defaultFlat`, then owned here: the toggle and drags write it.
+  const [ownFlat, setOwnFlat] = createSignal(() => props.defaultFlat ?? false);
   const [active, setActive] = createSignal(-1);
   const [dragging, setDragging] = createSignal(false);
   // What the live region says: only days reached with the keyboard, so that
   // moving a mouse over the chart doesn't make a screen reader talk.
   const [announcement, setAnnouncement] = createSignal('');
 
-  const isFlat = () => local.flat ?? ownFlat();
+  const isFlat = () => props.flat ?? ownFlat();
   const requestFlat = (next: boolean) => {
     if (next === isFlat()) return;
-    if (local.flat === undefined) setOwnFlat(next);
-    local.onFlatChange?.(next);
+    if (props.flat === undefined) setOwnFlat(next);
+    props.onFlatChange?.(next);
   };
 
   const unitFor = (count: number) => unit()[plurals().select(count)] ?? unit().other;
@@ -467,8 +469,27 @@ export function ActivityTerrain(props: ActivityTerrainProps) {
     setAnnouncement('');
   };
 
+  // The canvas side, filled in by the browser-only setup below. Until it
+  // exists (server render, no canvas support) there is nothing to repaint.
+  let stage: { invalidate: () => void; showView: (flat: boolean) => void } | undefined;
+
+  /* Signals → simulation → canvas. Effects are created here, in the component
+     body, because nothing reactive may be created inside onSettled. */
+  createEffect(
+    () => {
+      grid();
+      active();
+      weekdays();
+      months();
+    },
+    () => stage?.invalidate(),
+  );
+  createEffect(isFlat, (flat) => stage?.showView(flat));
+
   // Everything below needs a browser: the canvas, observers, media queries.
-  onMount(() => {
+  // It runs once the first render has settled; the function it returns undoes
+  // it when the component is removed.
+  onSettled(() => {
     // jsdom and canvas-less browsers return null (or throw): stay with the HTML.
     let ctx: CanvasRenderingContext2D | null = null;
     try {
@@ -563,20 +584,14 @@ export function ActivityTerrain(props: ActivityTerrainProps) {
       invalidate();
     };
 
-    /* Signals → simulation → canvas. */
-    createEffect(() => {
-      grid();
-      active();
-      weekdays();
-      months();
-      invalidate();
-    });
-    createEffect(() => {
-      const flat = isFlat();
-      // Before the entrance the camera stays flat, whatever the view will be.
-      if (entered) aim(sim, flat);
-      invalidate();
-    });
+    stage = {
+      invalidate,
+      showView: (flat) => {
+        // Before the entrance the camera stays flat, whatever the view will be.
+        if (entered) aim(sim, flat);
+        invalidate();
+      },
+    };
 
     /* Pointer: hover picks a day, a drag turns the camera, a tap restarts the wave. */
     let press: {
@@ -685,6 +700,9 @@ export function ActivityTerrain(props: ActivityTerrainProps) {
       sim.pitchTarget = flat ? 0 : TERRAIN_PITCH;
       sim.yawTarget = flat ? 0 : null;
       requestFlat(flat);
+      // Signal writes are only readable after a flush, and the next line needs
+      // the answer now.
+      flush();
       // A controlled parent may have said no: then go back to the view it wants.
       if (isFlat() !== flat) aim(sim, isFlat());
       invalidate();
@@ -748,7 +766,8 @@ export function ActivityTerrain(props: ActivityTerrainProps) {
 
     measure();
 
-    onCleanup(() => {
+    return () => {
+      stage = undefined;
       cancelAnimationFrame(frameId);
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointermove', onPointerMove);
@@ -762,7 +781,7 @@ export function ActivityTerrain(props: ActivityTerrainProps) {
       themeObserver?.disconnect();
       offScheme();
       offReduced();
-    });
+    };
   });
 
   return (
@@ -773,7 +792,7 @@ export function ActivityTerrain(props: ActivityTerrainProps) {
       data-view={isFlat() ? 'flat' : 'terrain'}
       class={cn(
         'flex flex-col gap-4 rounded-xl border bg-card p-4 text-card-foreground',
-        local.class,
+        props.class,
       )}
       {...rest}
     >
@@ -794,7 +813,7 @@ export function ActivityTerrain(props: ActivityTerrainProps) {
         >
           <button
             type="button"
-            aria-pressed={isFlat()}
+            aria-pressed={isFlat() ? 'true' : 'false'}
             class={toggleClass}
             onClick={() => requestFlat(true)}
           >
@@ -802,7 +821,7 @@ export function ActivityTerrain(props: ActivityTerrainProps) {
           </button>
           <button
             type="button"
-            aria-pressed={!isFlat()}
+            aria-pressed={isFlat() ? 'false' : 'true'}
             class={toggleClass}
             onClick={() => requestFlat(false)}
           >

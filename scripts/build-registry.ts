@@ -43,12 +43,12 @@ interface Registry {
 }
 
 /** npm packages the app already has, or that come with every flootlets setup. */
-const PROVIDED = new Set(['solid-js', 'tailwindcss']);
+const PROVIDED = new Set(['solid-js', '@solidjs/web', 'tailwindcss']);
 
 /**
  * The version ranges flootlets itself is built and tested against, by package.
  * Copied code gets the same ranges: a bare name would install whatever is
- * newest, and a new major (Kobalte 2 needs Solid 2) breaks the copied file.
+ * newest, and a new major (Kobalte 2 needed Solid 2) breaks the copied file.
  */
 function testedRanges(): Record<string, string> {
   const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as {
@@ -58,7 +58,7 @@ function testedRanges(): Record<string, string> {
   return { ...pkg.devDependencies, ...pkg.dependencies };
 }
 
-/** `name@range` for the shadcn CLI to install, e.g. `@kobalte/core@^0.13`. */
+/** `name@range` for the shadcn CLI to install, e.g. `@kobalte/core@^2.1.0`. */
 function withRange(name: string, ranges: Record<string, string>): string {
   const range = ranges[name];
   if (!range) throw new Error(`${name} is imported but isn't in package.json, so it has no range`);

@@ -17,17 +17,8 @@
  * "3 of 8", a keyboard-scrollable track, 24px dot targets with aria-current,
  * and instant (not smooth) scrolling for people who prefer reduced motion.
  */
-import {
-  createContext,
-  createSignal,
-  For,
-  type JSX,
-  onCleanup,
-  onMount,
-  Show,
-  splitProps,
-  useContext,
-} from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { createContext, createSignal, For, omit, onSettled, Show, useContext } from 'solid-js';
 import { ChevronLeftIcon, ChevronRightIcon } from '../../lib/icons';
 import { cn } from '../../lib/utils';
 import { buttonVariants } from '../Button/Button';
@@ -51,7 +42,8 @@ const DEFAULT_LABELS: CarouselLabels = {
 };
 
 interface CarouselContextValue {
-  contentRef: (el: HTMLDivElement) => void;
+  /** Hands the scrolling track to the root; returns the function that lets go of it. */
+  attachContent: (el: HTMLDivElement) => () => void;
   remeasure: () => void;
   itemCount: () => number;
   pageCount: () => number;
@@ -64,12 +56,21 @@ interface CarouselContextValue {
   labels: () => CarouselLabels;
 }
 
-const CarouselContext = createContext<CarouselContextValue>();
+// `null` rather than no default, so parts used outside <Carousel> get the
+// message below instead of Solid's generic missing-context error.
+const CarouselContext = createContext<CarouselContextValue | null>(null);
 
 function useCarousel(): CarouselContextValue {
   const context = useContext(CarouselContext);
   if (!context) throw new Error('Carousel parts must be rendered inside <Carousel>');
   return context;
+}
+
+/** What the scroll maths needs to know about the track, in pixels. */
+interface TrackLayout {
+  width: number;
+  scrollWidth: number;
+  gap: number;
 }
 
 /** How long to wait after the last scroll event before treating our own smooth scroll as settled. */
@@ -88,39 +89,46 @@ export interface CarouselProps extends JSX.HTMLAttributes<HTMLElement> {
 }
 
 function Root(props: CarouselProps) {
-  const [local, rest] = splitProps(props, ['label', 'itemCount', 'labels', 'class', 'children']);
+  const rest = omit(props, 'label', 'itemCount', 'labels', 'class', 'children');
 
   let container: HTMLDivElement | undefined;
-  const [containerWidth, setContainerWidth] = createSignal(0);
-  const [scrollWidth, setScrollWidth] = createSignal(0);
-  const [gap, setGap] = createSignal(0);
+  // The track's geometry as last measured, kept twice on purpose. `measured`
+  // is a plain object for the scroll maths, which runs straight after a
+  // measurement: a signal write can't be read back until Solid's next flush.
+  // The `layout` signal re-renders what depends on it (dots, arrows).
+  let measured: TrackLayout = { width: 0, scrollWidth: 0, gap: 0 };
+  const [layout, setLayout] = createSignal(measured, {
+    equals: (a, b) => a.width === b.width && a.scrollWidth === b.scrollWidth && a.gap === b.gap,
+  });
   const [selectedPage, setSelectedPage] = createSignal(0);
 
   // One page of scrolling: a screenful plus the gap before the next item. Using
   // the width alone counts a phantom last page whenever the items fill whole
   // pages (2 photos, 1 per page: 2 widths + 1 gap > 2 widths).
-  const stride = () => containerWidth() + gap();
+  const strideOf = (l: TrackLayout) => l.width + l.gap;
 
   // Distinct scroll positions that really exist; falls back to the item count
   // until the track has layout (jsdom and server rendering never do). The
   // 1px allowance absorbs sub-pixel widths.
-  const pageCount = () => {
-    const width = containerWidth();
-    if (width <= 0) return Math.max(1, local.itemCount);
-    return Math.max(1, 1 + Math.ceil((scrollWidth() - width - 1) / stride()));
+  const pageCountOf = (l: TrackLayout) => {
+    if (l.width <= 0) return Math.max(1, props.itemCount);
+    return Math.max(1, 1 + Math.ceil((l.scrollWidth - l.width - 1) / strideOf(l)));
   };
+  /** Reactive page count, for rendering. */
+  const pageCount = () => pageCountOf(layout());
 
   // The real scroll position is the source of truth. Within 1px of the end
   // counts as the last page: a short final page would round down one short.
   const updateSelectedPageFromScroll = () => {
     if (!container || container.clientWidth === 0) return;
     const maxScrollLeft = Math.max(0, container.scrollWidth - container.clientWidth);
+    const pages = pageCountOf(measured);
     if (maxScrollLeft - Math.abs(container.scrollLeft) <= 1) {
-      setSelectedPage(pageCount() - 1);
+      setSelectedPage(pages - 1);
       return;
     }
-    const rawPage = Math.round(Math.abs(container.scrollLeft) / stride());
-    setSelectedPage(Math.min(Math.max(rawPage, 0), pageCount() - 1));
+    const rawPage = Math.round(Math.abs(container.scrollLeft) / strideOf(measured));
+    setSelectedPage(Math.min(Math.max(rawPage, 0), pages - 1));
   };
 
   let isProgrammaticScroll = false;
@@ -151,9 +159,12 @@ function Root(props: CarouselProps) {
   // active page too, unless our own animation is mid-flight.
   const recomputeLayout = () => {
     if (!container) return;
-    setContainerWidth(container.clientWidth);
-    setScrollWidth(container.scrollWidth);
-    setGap(parseFloat(getComputedStyle(container).columnGap) || 0);
+    measured = {
+      width: container.clientWidth,
+      scrollWidth: container.scrollWidth,
+      gap: parseFloat(getComputedStyle(container).columnGap) || 0,
+    };
+    setLayout(measured);
     if (!isProgrammaticScroll) updateSelectedPageFromScroll();
   };
 
@@ -180,10 +191,10 @@ function Root(props: CarouselProps) {
   // scroll to finish; swipes are picked up by the scroll listener instead.
   const scrollToPage = (page: number) => {
     if (!container) return;
-    const clamped = Math.min(Math.max(page, 0), pageCount() - 1);
+    const clamped = Math.min(Math.max(page, 0), pageCountOf(measured) - 1);
     const maxScrollLeft = Math.max(0, container.scrollWidth - container.clientWidth);
     const direction = getComputedStyle(container).direction === 'rtl' ? -1 : 1;
-    const target = Math.min(clamped * stride(), maxScrollLeft) * direction;
+    const target = Math.min(clamped * strideOf(measured), maxScrollLeft) * direction;
     isProgrammaticScroll = true;
     armSettleFallback();
     container.scrollTo({ left: target, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
@@ -191,23 +202,25 @@ function Root(props: CarouselProps) {
   };
 
   const context: CarouselContextValue = {
-    contentRef: (el) => {
+    attachContent: (el) => {
       container = el;
       el.addEventListener('scroll', handleScroll, { passive: true });
       el.addEventListener('scrollend', endProgrammaticScroll);
       const resizeObserver = new ResizeObserver(() => recomputeLayout());
       resizeObserver.observe(el);
-      onCleanup(() => {
+      recomputeLayout();
+      return () => {
         el.removeEventListener('scroll', handleScroll);
         el.removeEventListener('scrollend', endProgrammaticScroll);
         resizeObserver.disconnect();
         clearSettleFallback();
-      });
+        container = undefined;
+      };
     },
     // Item content (late images, async data) changes scrollWidth without
     // resizing the track itself, which the ResizeObserver can't see.
     remeasure: () => queueMicrotask(recomputeLayout),
-    itemCount: () => local.itemCount,
+    itemCount: () => props.itemCount,
     pageCount,
     selectedPage,
     scrollPrev: () => scrollToPage(selectedPage() - 1),
@@ -215,38 +228,41 @@ function Root(props: CarouselProps) {
     scrollToPage,
     canScrollPrev: () => selectedPage() > 0,
     canScrollNext: () => selectedPage() < pageCount() - 1,
-    labels: () => ({ ...DEFAULT_LABELS, ...local.labels }),
+    labels: () => ({ ...DEFAULT_LABELS, ...props.labels }),
   };
 
-  onMount(recomputeLayout);
-
   return (
-    <CarouselContext.Provider value={context}>
+    <CarouselContext value={context}>
       <section
         data-slot="carousel"
-        class={cn('flex min-w-0 flex-col gap-3', local.class)}
+        class={cn('flex min-w-0 flex-col gap-3', props.class)}
         aria-roledescription="carousel"
-        aria-label={local.label}
+        aria-label={props.label}
         {...rest}
       >
-        {local.children}
+        {props.children}
       </section>
-    </CarouselContext.Provider>
+    </CarouselContext>
   );
 }
 
 function Content(props: JSX.HTMLAttributes<HTMLDivElement>) {
-  const { contentRef } = useCarousel();
-  const [local, rest] = splitProps(props, ['class']);
+  const { attachContent } = useCarousel();
+  const rest = omit(props, 'class');
+  let track!: HTMLDivElement;
+  // Listeners and the first measurement need the track in the page, so they
+  // wait for the first render to settle (browser only). A ref callback runs
+  // before the element is attached and cannot register a cleanup.
+  onSettled(() => attachContent(track));
   // Focusable so keyboard users can scroll it with the arrow keys. --per-page
   // is how many items fit on a screen; --gap the space between them.
   return (
     <div
-      ref={contentRef}
+      ref={track}
       data-slot="carousel-content"
       class={cn(
         'flex snap-x snap-mandatory gap-(--gap) overflow-x-auto overscroll-x-contain [scrollbar-width:none] [--gap:calc(var(--spacing)*3)] [--per-page:1] sm:[--per-page:2] min-[56rem]:[--per-page:3] min-[72rem]:[--per-page:4] [&::-webkit-scrollbar]:hidden',
-        local.class,
+        props.class,
       )}
       tabindex="0"
       {...rest}
@@ -261,24 +277,25 @@ export interface CarouselItemProps extends JSX.HTMLAttributes<HTMLDivElement> {
 
 function Item(props: CarouselItemProps) {
   const { remeasure, itemCount, labels } = useCarousel();
-  const [local, rest] = splitProps(props, ['index', 'class']);
+  const rest = omit(props, 'index', 'class');
+  // Adding an item grows scrollWidth and removing one shrinks it, neither of
+  // which resizes the track, so remeasure when this item arrives and leaves.
+  onSettled(() => {
+    remeasure();
+    return remeasure;
+  });
   return (
     <div
-      ref={() => {
-        remeasure();
-        // Removing an item shrinks scrollWidth without resizing the track.
-        onCleanup(remeasure);
-      }}
       data-slot="carousel-item"
       // N items plus N-1 gaps fill the track exactly, so pages end on whole
       // items (see the qilin notes).
       class={cn(
         'min-w-0 shrink-0 grow-0 basis-[calc((100%_-_(var(--per-page)_-_1)_*_var(--gap))_/_var(--per-page))] snap-start',
-        local.class,
+        props.class,
       )}
       role="group"
       aria-roledescription="slide"
-      aria-label={labels().slide(local.index + 1, itemCount())}
+      aria-label={labels().slide(props.index + 1, itemCount())}
       {...rest}
     />
   );
@@ -293,12 +310,12 @@ const arrowClass = cn(
 
 function Previous(props: JSX.ButtonHTMLAttributes<HTMLButtonElement>) {
   const { scrollPrev, canScrollPrev, labels } = useCarousel();
-  const [local, rest] = splitProps(props, ['class']);
+  const rest = omit(props, 'class');
   return (
     <button
       type="button"
       data-slot="carousel-previous"
-      class={cn(arrowClass, local.class)}
+      class={cn(arrowClass, props.class)}
       aria-label={labels().previous}
       disabled={!canScrollPrev()}
       onClick={() => scrollPrev()}
@@ -311,12 +328,12 @@ function Previous(props: JSX.ButtonHTMLAttributes<HTMLButtonElement>) {
 
 function Next(props: JSX.ButtonHTMLAttributes<HTMLButtonElement>) {
   const { scrollNext, canScrollNext, labels } = useCarousel();
-  const [local, rest] = splitProps(props, ['class']);
+  const rest = omit(props, 'class');
   return (
     <button
       type="button"
       data-slot="carousel-next"
-      class={cn(arrowClass, local.class)}
+      class={cn(arrowClass, props.class)}
       aria-label={labels().next}
       disabled={!canScrollNext()}
       onClick={() => scrollNext()}
@@ -329,12 +346,12 @@ function Next(props: JSX.ButtonHTMLAttributes<HTMLButtonElement>) {
 
 function Dots(props: JSX.HTMLAttributes<HTMLDivElement>) {
   const { pageCount, selectedPage, scrollToPage, labels } = useCarousel();
-  const [local, rest] = splitProps(props, ['class']);
+  const rest = omit(props, 'class');
   return (
     <Show when={pageCount() > 1}>
       <div
         data-slot="carousel-dots"
-        class={cn('flex justify-center', local.class)}
+        class={cn('flex justify-center', props.class)}
         role="group"
         aria-label={labels().pages}
         {...rest}

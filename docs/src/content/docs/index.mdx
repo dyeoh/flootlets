@@ -18,11 +18,11 @@ price and cart pieces for shops.
 
 ## Install
 
-flootlets needs Tailwind CSS v4 in your app (in Astro: `npx astro add tailwind`). Install the
-package:
+flootlets needs Solid 2 and Tailwind CSS v4 in your app (in Astro: `npx astro add tailwind`).
+Install the package:
 
 ```sh
-bun add flootlets solid-js     # or: npm install / pnpm add
+bun add flootlets solid-js @solidjs/web     # or: npm install / pnpm add
 ```
 
 and in your main CSS file, import the theme after Tailwind and let Tailwind see the components'
@@ -54,7 +54,8 @@ export function AddToCart() {
 
 ## Use it in Astro
 
-Add the Solid integration (`npx astro add solid`). flootlets ships its JSX source under the
+Add the Solid integration (`npx astro add solid`; flootlets needs `@astrojs/solid-js` 8 or
+newer, which is the Solid 2 one, on Astro 7.5 or newer). flootlets ships its JSX source under the
 `solid` export condition, so Astro compiles it correctly for both the server and the browser.
 
 ```astro

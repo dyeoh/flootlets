@@ -1,9 +1,10 @@
 import { defineConfig } from 'vite';
-import solid from 'vite-plugin-solid';
+import solid from '@solidjs/vite-plugin';
 
 // Dependencies are never bundled: apps provide their own single copy.
 const external = [
   /^solid-js(\/.*)?$/,
+  /^@solidjs\/web(\/.*)?$/,
   /^@kobalte\/core(\/.*)?$/,
   'class-variance-authority',
   'clsx',

@@ -109,10 +109,11 @@ flootlets' own theme is tested for it.
 
 ## Install
 
-flootlets needs Tailwind CSS v4 in your app.
+flootlets needs Solid 2 and Tailwind CSS v4 in your app. In Astro that means
+`@astrojs/solid-js` 8 or newer, on Astro 7.5 or newer.
 
 ```sh
-bun add flootlets solid-js        # or npm / pnpm
+bun add flootlets solid-js @solidjs/web        # or npm / pnpm
 ```
 
 In your main CSS file, after Tailwind, import the theme and let Tailwind see the components'
@@ -136,7 +137,8 @@ npx shadcn@latest add https://dyeoh.github.io/flootlets/r/button.json
 **Astro: "Client-only API called on the server side".** Astro must compile Solid libraries for
 the server, and it finds them through your app's dependencies. If a page using a form
 component (Select, QuantityStepper…) fails like this, add Kobalte to your app's own
-dependencies: `bun add @kobalte/core`.
+dependencies: `bun add @kobalte/core`. Astro older than 7.5 fails the same way with
+`@astrojs/solid-js` 8: update Astro.
 
 ## Development
 

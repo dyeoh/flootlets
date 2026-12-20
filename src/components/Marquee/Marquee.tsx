@@ -8,7 +8,8 @@
  * The animation pauses automatically when the user prefers reduced motion.
  */
 import { cva, type VariantProps } from 'class-variance-authority';
-import { createSignal, For, type JSX, onCleanup, onMount, splitProps } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { createSignal, omit, onSettled, Repeat } from 'solid-js';
 import { cn } from '../../lib/utils';
 
 export const marqueeVariants = cva('group relative flex gap-(--marquee-gap) overflow-hidden', {
@@ -72,7 +73,8 @@ export interface MarqueeProps
  * parent or `class` (`h-24`).
  */
 export function Marquee(props: MarqueeProps) {
-  const [local, rest] = splitProps(props, [
+  const rest = omit(
+    props,
     'children',
     'orientation',
     'variant',
@@ -83,11 +85,11 @@ export function Marquee(props: MarqueeProps) {
     'repeat',
     'class',
     'style',
-  ]);
+  );
 
-  const orientation = () => local.orientation ?? 'horizontal';
-  const speed = () => local.speed ?? 40;
-  const repeat = () => Math.max(local.repeat ?? 2, 2);
+  const orientation = () => props.orientation ?? 'horizontal';
+  const speed = () => props.speed ?? 40;
+  const repeat = () => Math.max(props.repeat ?? 2, 2);
 
   // Distance one loop travels: a track's size plus the gap to the next copy.
   // Only known in the browser; until then the CSS falls back to 20s, so the
@@ -105,23 +107,25 @@ export function Marquee(props: MarqueeProps) {
     setDistance(size > 0 ? size + gap : undefined);
   };
 
-  onMount(() => {
+  // Browser only, once the tracks are in the page; the returned function
+  // stops observing when the marquee is removed.
+  onSettled(() => {
     measure();
     if (typeof ResizeObserver === 'undefined' || !firstTrack) return;
     const observer = new ResizeObserver(measure);
     observer.observe(firstTrack);
-    onCleanup(() => observer.disconnect());
+    return () => observer.disconnect();
   });
 
   const style = (): JSX.CSSProperties | string => {
-    const vars: Record<string, string> = { '--marquee-gap': local.gap ?? '1rem' };
+    const vars: Record<string, string> = { '--marquee-gap': props.gap ?? '1rem' };
     const d = distance();
     if (d !== undefined && speed() > 0) vars['--marquee-duration'] = `${d / speed()}s`;
-    if (typeof local.style === 'string') {
+    if (typeof props.style === 'string') {
       const declarations = Object.entries(vars).map(([k, v]) => `${k}: ${v}`);
-      return [...declarations, local.style].join('; ');
+      return [...declarations, props.style].join('; ');
     }
-    return { ...vars, ...local.style };
+    return { ...vars, ...props.style };
   };
 
   return (
@@ -129,36 +133,36 @@ export function Marquee(props: MarqueeProps) {
       ref={root}
       data-slot="marquee"
       data-orientation={orientation()}
-      data-variant={local.variant ?? 'default'}
+      data-variant={props.variant ?? 'default'}
       class={cn(
-        marqueeVariants({ orientation: orientation(), variant: local.variant }),
-        local.class,
+        marqueeVariants({ orientation: orientation(), variant: props.variant }),
+        props.class,
       )}
       style={style()}
       {...rest}
     >
-      <For each={Array.from({ length: repeat() })}>
-        {(_, i) => (
+      <Repeat count={repeat()}>
+        {(i) => (
           <div
             ref={(el) => {
-              if (i() === 0) firstTrack = el;
+              if (i === 0) firstTrack = el;
             }}
             data-slot="marquee-track"
-            aria-hidden={i() > 0 ? 'true' : undefined}
+            aria-hidden={i > 0 ? 'true' : undefined}
             class={cn(
               'flex shrink-0 items-center justify-around gap-(--marquee-gap)',
               orientation() === 'horizontal'
                 ? 'animate-marquee-x flex-row'
                 : 'animate-marquee-y flex-col',
-              local.reverse && '[animation-direction:reverse]',
-              local.pauseOnHover && 'group-hover:[animation-play-state:paused]',
+              props.reverse && '[animation-direction:reverse]',
+              props.pauseOnHover && 'group-hover:[animation-play-state:paused]',
               'motion-reduce:[animation-play-state:paused]',
             )}
           >
-            {local.children}
+            {props.children}
           </div>
         )}
-      </For>
+      </Repeat>
     </div>
   );
 }

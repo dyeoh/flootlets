@@ -9,7 +9,8 @@
  */
 import * as KToast from '@kobalte/core/toast';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { createSignal, type JSX, onMount, Show } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { createSignal, onSettled, Show } from 'solid-js';
 import { closeButtonClass } from '../../lib/classes';
 import { XIcon } from '../../lib/icons';
 
@@ -91,7 +92,10 @@ export interface ToasterProps {
  */
 export function Toaster(props: ToasterProps) {
   const [mounted, setMounted] = createSignal(false);
-  onMount(() => setMounted(true));
+  // Runs in the browser only, after the first (empty) render has settled.
+  onSettled(() => {
+    setMounted(true);
+  });
   return (
     <Show when={mounted()}>
       <ToastRegion {...props} />

@@ -1,7 +1,9 @@
 import { defineProject } from 'vitest/config';
-import solid from 'vite-plugin-solid';
+import solid from '@solidjs/vite-plugin';
 
 // Components in a simulated browser: rendering, interaction, axe checks.
+// The plugin compiles JSX for the browser and makes sure solid-js is loaded
+// once; it does not pick the environment, so jsdom is set here.
 export default defineProject({
   plugins: [solid()],
   test: {
@@ -9,7 +11,5 @@ export default defineProject({
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.ts'],
     setupFiles: ['./src/test/setup.ts'],
-    // solid-js must only be loaded once per test run.
-    deps: { optimizer: { client: { include: ['solid-js'] } } },
   },
 });

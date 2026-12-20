@@ -7,7 +7,8 @@
  * stable, blocks clicks and sets aria-busy; there's always a focus ring.
  */
 import { cva, type VariantProps } from 'class-variance-authority';
-import { createMemo, type JSX, Show, splitProps } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { createMemo, omit, Show } from 'solid-js';
 import { cn } from '../../lib/utils';
 import { Spinner } from '../Spinner/Spinner';
 
@@ -48,7 +49,9 @@ export type ButtonAsLinkProps = ButtonOwnProps &
 export type ButtonProps = ButtonAsButtonProps | ButtonAsLinkProps;
 
 export function Button(props: ButtonProps) {
-  const [local, rest] = splitProps(props as ButtonAsButtonProps & ButtonAsLinkProps, [
+  // Everything the component handles itself is left out of what is forwarded.
+  const rest = omit(
+    props,
     'variant',
     'size',
     'loading',
@@ -59,21 +62,21 @@ export function Button(props: ButtonProps) {
     'disabled',
     'type',
     'href',
-  ]);
+  );
 
   // A memo, not a plain function: the click guard reads it outside any reactive
   // root, and `disabled` may be a getter that creates a computation when read
   // (Kobalte passes one when this Button is a dialog's trigger).
-  const inert = createMemo(() => Boolean(local.loading || local.disabled));
+  const inert = createMemo(() => Boolean(props.loading || props.disabled));
   const attrs = () => ({
     'data-slot': 'button',
-    'data-variant': local.variant ?? 'default',
-    'data-size': local.size ?? 'default',
-    'data-loading': local.loading ? '' : undefined,
-    'aria-busy': local.loading ? true : undefined,
+    'data-variant': props.variant ?? 'default',
+    'data-size': props.size ?? 'default',
+    'data-loading': props.loading ? '' : undefined,
+    'aria-busy': props.loading ? ('true' as const) : undefined,
     class: cn(
-      buttonVariants({ variant: local.variant, size: local.size, fullWidth: local.fullWidth }),
-      local.class,
+      buttonVariants({ variant: props.variant, size: props.size, fullWidth: props.fullWidth }),
+      props.class,
     ),
   });
 
@@ -91,11 +94,11 @@ export function Button(props: ButtonProps) {
     <>
       {/* While loading, the label stays (keeping the width) but is invisible. */}
       <span data-slot="button-label" class="contents in-data-loading:invisible">
-        {local.children}
+        {props.children}
       </span>
-      <Show when={local.loading}>
+      <Show when={props.loading}>
         <span class="absolute inset-0 grid place-items-center">
-          <Spinner decorative size={local.size === 'lg' ? 'default' : 'sm'} />
+          <Spinner decorative size={props.size === 'lg' ? 'default' : 'sm'} />
         </span>
       </Show>
     </>
@@ -103,20 +106,21 @@ export function Button(props: ButtonProps) {
 
   return (
     <Show
-      when={local.href !== undefined}
+      when={props.href !== undefined}
       fallback={
         <button
           {...attrs()}
           {...(rest as JSX.ButtonHTMLAttributes<HTMLButtonElement>)}
-          type={local.type ?? 'button'}
+          // Without `href` the caller's props are the button shape.
+          type={(props as ButtonAsButtonProps).type ?? 'button'}
           // A loading button stays focusable (aria-disabled), so keyboard
           // users don't lose their place; a disabled one is truly disabled.
-          disabled={local.disabled && !local.loading}
-          aria-disabled={local.loading ? true : undefined}
+          disabled={props.disabled && !props.loading}
+          aria-disabled={props.loading ? 'true' : undefined}
           onClick={(event) => {
             if (guard(event)) return;
-            if (typeof local.onClick === 'function')
-              (local.onClick as (e: MouseEvent) => void)(event);
+            if (typeof props.onClick === 'function')
+              (props.onClick as (e: MouseEvent) => void)(event);
           }}
         >
           {content}
@@ -126,13 +130,13 @@ export function Button(props: ButtonProps) {
       <a
         {...attrs()}
         {...(rest as JSX.AnchorHTMLAttributes<HTMLAnchorElement>)}
-        href={inert() ? undefined : local.href}
+        href={inert() ? undefined : props.href}
         role={inert() ? 'link' : undefined}
-        aria-disabled={inert() ? true : undefined}
+        aria-disabled={inert() ? 'true' : undefined}
         onClick={(event) => {
           if (guard(event)) return;
-          if (typeof local.onClick === 'function')
-            (local.onClick as (e: MouseEvent) => void)(event);
+          if (typeof props.onClick === 'function')
+            (props.onClick as (e: MouseEvent) => void)(event);
         }}
       >
         {content}

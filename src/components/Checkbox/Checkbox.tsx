@@ -3,7 +3,7 @@
  * Kobalte's Checkbox, with a real (visually hidden) <input> for forms.
  */
 import * as KCheckbox from '@kobalte/core/checkbox';
-import { Show, splitProps } from 'solid-js';
+import { Show } from 'solid-js';
 import { CheckIcon } from '../../lib/icons';
 import { cn } from '../../lib/utils';
 import {
@@ -23,31 +23,18 @@ export interface CheckboxProps extends Omit<FieldProps, 'hideLabel'> {
 }
 
 export function Checkbox(props: CheckboxProps) {
-  const [local] = splitProps(props, [
-    'label',
-    'description',
-    'error',
-    'required',
-    'disabled',
-    'name',
-    'class',
-    'checked',
-    'defaultChecked',
-    'onChange',
-    'value',
-  ]);
   return (
     <KCheckbox.Root
       data-slot="checkbox"
-      class={cn(fieldClass, 'data-disabled:opacity-50', local.class)}
-      checked={local.checked}
-      defaultChecked={local.defaultChecked}
-      onChange={local.onChange}
-      name={local.name}
-      value={local.value}
-      required={local.required}
-      disabled={local.disabled}
-      validationState={validationState(local.error)}
+      class={cn(fieldClass, 'data-disabled:opacity-50', props.class)}
+      checked={props.checked}
+      defaultChecked={props.defaultChecked}
+      onChange={props.onChange}
+      name={props.name}
+      value={props.value}
+      required={props.required}
+      disabled={props.disabled}
+      validationState={validationState(props.error)}
     >
       <div class="flex items-center gap-3">
         {/* The real input is visually hidden; its keyboard focus shows on the box. */}
@@ -58,15 +45,15 @@ export function Checkbox(props: CheckboxProps) {
           </KCheckbox.Indicator>
         </KCheckbox.Control>
         <KCheckbox.Label class="text-sm leading-none font-medium select-none">
-          {local.label}
+          {props.label}
         </KCheckbox.Label>
       </div>
-      <Show when={local.description}>
+      <Show when={props.description}>
         <KCheckbox.Description class={cn(descriptionClass, 'ps-7')}>
-          {local.description}
+          {props.description}
         </KCheckbox.Description>
       </Show>
-      <KCheckbox.ErrorMessage class={cn(errorClass, 'ps-7')}>{local.error}</KCheckbox.ErrorMessage>
+      <KCheckbox.ErrorMessage class={cn(errorClass, 'ps-7')}>{props.error}</KCheckbox.ErrorMessage>
     </KCheckbox.Root>
   );
 }

@@ -15,8 +15,8 @@
  * product name, not a card full of nested links. Actions sit above it, so
  * their own buttons still work. Presentational only: it fetches nothing.
  */
-import { type JSX, splitProps } from 'solid-js';
-import { Dynamic } from 'solid-js/web';
+import { omit } from 'solid-js';
+import { Dynamic, type JSX } from '@solidjs/web';
 import { cn } from '../../lib/utils';
 import { Price, type PriceProps } from '../Price/Price';
 import {
@@ -30,7 +30,7 @@ import {
 export type ProductCardProps = JSX.HTMLAttributes<HTMLElement>;
 
 function Root(props: ProductCardProps) {
-  const [local, rest] = splitProps(props, ['class']);
+  const rest = omit(props, 'class');
   return (
     <article
       data-slot="product-card"
@@ -39,7 +39,7 @@ function Root(props: ProductCardProps) {
         // card (and the link drops its own). Elsewhere the link keeps its ring,
         // so focus is never invisible.
         'group/card relative flex min-w-0 flex-col gap-2 rounded-xl border bg-card p-3 text-card-foreground transition-[border-color,box-shadow] hover:border-input hover:shadow-md has-[[data-slot=product-card-link]:focus-visible]:outline-2 has-[[data-slot=product-card-link]:focus-visible]:outline-offset-2 has-[[data-slot=product-card-link]:focus-visible]:outline-ring motion-reduce:transition-none',
-        local.class,
+        props.class,
       )}
       {...rest}
     />
@@ -53,22 +53,22 @@ export interface ProductCardImageProps extends Omit<ProductImageProps, 'alt' | '
 }
 
 function Image(props: ProductCardImageProps) {
-  const [local, rest] = splitProps(props, ['urls', 'alt', 'class']);
+  const rest = omit(props, 'urls', 'alt', 'class');
   const image =
     'aspect-square transition-transform duration-300 group-hover/card:scale-[1.03] motion-reduce:transition-none';
   return (
     <div data-slot="product-card-media" class="order-first overflow-hidden rounded-md">
-      {local.urls ? (
+      {props.urls ? (
         <ProductImage
-          urls={local.urls}
-          alt={local.alt ?? ''}
-          class={cn(image, local.class)}
+          urls={props.urls}
+          alt={props.alt ?? ''}
+          class={cn(image, props.class)}
           {...rest}
         />
       ) : (
         <span
           data-slot="product-image-fallback"
-          class={cn(productImageClass, productImageFallbackClass, local.class)}
+          class={cn(productImageClass, productImageFallbackClass, props.class)}
           aria-hidden="true"
         />
       )}
@@ -84,37 +84,37 @@ export interface ProductCardTitleProps extends JSX.HTMLAttributes<HTMLHeadingEle
 }
 
 function Title(props: ProductCardTitleProps) {
-  const [local, rest] = splitProps(props, ['href', 'level', 'class', 'children']);
+  const rest = omit(props, 'href', 'level', 'class', 'children');
   return (
     <Dynamic
-      component={`h${local.level ?? 3}`}
+      component={`h${props.level ?? 3}`}
       data-slot="product-card-title"
-      class={cn('m-0 text-base leading-tight font-semibold', local.class)}
+      class={cn('m-0 text-base leading-tight font-semibold', props.class)}
       {...rest}
     >
       {/* The link's hit area is stretched over the whole card. */}
       <a
         data-slot="product-card-link"
         class="text-inherit no-underline after:absolute after:inset-0 after:z-0 after:rounded-[inherit] supports-[selector(:has(*))]:focus-visible:outline-none"
-        href={local.href}
+        href={props.href}
       >
-        {local.children}
+        {props.children}
       </a>
     </Dynamic>
   );
 }
 
 function CardPrice(props: PriceProps) {
-  const [local, rest] = splitProps(props, ['class']);
-  return <Price data-slot="product-card-price" class={local.class} {...rest} />;
+  const rest = omit(props, 'class');
+  return <Price data-slot="product-card-price" class={props.class} {...rest} />;
 }
 
 function Badges(props: JSX.HTMLAttributes<HTMLDivElement>) {
-  const [local, rest] = splitProps(props, ['class']);
+  const rest = omit(props, 'class');
   return (
     <div
       data-slot="product-card-badges"
-      class={cn('flex flex-wrap gap-1', local.class)}
+      class={cn('flex flex-wrap gap-1', props.class)}
       {...rest}
     />
   );
@@ -122,14 +122,14 @@ function Badges(props: JSX.HTMLAttributes<HTMLDivElement>) {
 
 /** Buttons and controls; kept clickable above the card-wide link. */
 function Actions(props: JSX.HTMLAttributes<HTMLDivElement>) {
-  const [local, rest] = splitProps(props, ['class']);
+  const rest = omit(props, 'class');
   return (
     <div
       data-slot="product-card-actions"
       class={cn(
         // Narrow cards: buttons shrink and their labels truncate rather than overflow.
         'relative z-10 mt-auto flex flex-wrap gap-2 pt-2 *:data-[slot=button]:min-w-0 *:data-[slot=button]:flex-auto [&_[data-slot=button-label]]:block [&_[data-slot=button-label]]:truncate',
-        local.class,
+        props.class,
       )}
       {...rest}
     />

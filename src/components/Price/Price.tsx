@@ -6,7 +6,8 @@
  * see formatMoney.
  */
 import { cva, type VariantProps } from 'class-variance-authority';
-import { type JSX, Show, splitProps } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { omit, Show } from 'solid-js';
 import { cn } from '../../lib/utils';
 import { formatMoney, type Money } from '../../lib/money';
 
@@ -30,41 +31,34 @@ export interface PriceProps
 }
 
 export function Price(props: PriceProps) {
-  const [local, rest] = splitProps(props, [
-    'amount',
-    'compareAt',
-    'locale',
-    'size',
-    'labels',
-    'class',
-  ]);
+  const rest = omit(props, 'amount', 'compareAt', 'locale', 'size', 'labels', 'class');
   // Only a genuinely higher price in the same currency counts as a discount.
   const was = () => {
-    const c = local.compareAt;
-    return c && c.currency === local.amount.currency && c.amount > local.amount.amount ? c : null;
+    const c = props.compareAt;
+    return c && c.currency === props.amount.currency && c.amount > props.amount.amount ? c : null;
   };
   return (
     <span
       data-slot="price"
-      class={cn('inline-flex flex-wrap items-baseline gap-2 tabular-nums', local.class)}
+      class={cn('inline-flex flex-wrap items-baseline gap-2 tabular-nums', props.class)}
       data-sale={was() ? '' : undefined}
       {...rest}
     >
       {/* Spaces between the parts are separate text nodes: screen readers and
           accessible-name computation keep those, but may trim spaces inside a span. */}
       <Show when={was()}>
-        <span class="sr-only">{local.labels?.current ?? 'Sale price'}</span>{' '}
+        <span class="sr-only">{props.labels?.current ?? 'Sale price'}</span>{' '}
       </Show>
-      <span data-slot="price-current" class={priceVariants({ size: local.size })}>
-        {formatMoney(local.amount, local.locale)}
+      <span data-slot="price-current" class={priceVariants({ size: props.size })}>
+        {formatMoney(props.amount, props.locale)}
       </span>
       <Show when={was()}>
         {(original) => (
           <>
             {' '}
-            <span class="sr-only">{local.labels?.original ?? 'Original price'}</span>{' '}
+            <span class="sr-only">{props.labels?.original ?? 'Original price'}</span>{' '}
             <s data-slot="price-was" class="text-sm text-muted-foreground">
-              {formatMoney(original(), local.locale)}
+              {formatMoney(original(), props.locale)}
             </s>
           </>
         )}

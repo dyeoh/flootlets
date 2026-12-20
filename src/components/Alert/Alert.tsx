@@ -5,7 +5,8 @@
  * shadcn/ui, plus success and warning.
  */
 import { cva, type VariantProps } from 'class-variance-authority';
-import { type JSX, Show, splitProps } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { omit, Show } from 'solid-js';
 import { closeButtonClass } from '../../lib/classes';
 import { XIcon } from '../../lib/icons';
 import { cn } from '../../lib/utils';
@@ -35,42 +36,35 @@ export interface AlertProps
 }
 
 export function Alert(props: AlertProps) {
-  const [local, rest] = splitProps(props, [
-    'variant',
-    'title',
-    'onDismiss',
-    'dismissLabel',
-    'class',
-    'children',
-  ]);
-  const variant = () => local.variant ?? 'default';
+  const rest = omit(props, 'variant', 'title', 'onDismiss', 'dismissLabel', 'class', 'children');
+  const variant = () => props.variant ?? 'default';
   return (
     <div
       data-slot="alert"
       data-variant={variant()}
-      class={cn(alertVariants({ variant: local.variant }), local.class)}
+      class={cn(alertVariants({ variant: props.variant }), props.class)}
       role={variant() === 'destructive' ? 'alert' : 'status'}
       {...rest}
     >
       <div class="grid min-w-0 flex-1 gap-0.5">
-        <Show when={local.title}>
+        <Show when={props.title}>
           <p data-slot="alert-title" class="m-0 font-medium tracking-tight">
-            {local.title}
+            {props.title}
           </p>
         </Show>
         <div
           data-slot="alert-description"
           class="grid justify-items-start gap-1 group-data-[variant=default]/alert:text-muted-foreground [&_p]:m-0 [&_p]:leading-relaxed"
         >
-          {local.children}
+          {props.children}
         </div>
       </div>
-      <Show when={local.onDismiss}>
+      <Show when={props.onDismiss}>
         <button
           type="button"
           class={closeButtonClass}
-          aria-label={local.dismissLabel ?? 'Dismiss'}
-          onClick={() => local.onDismiss?.()}
+          aria-label={props.dismissLabel ?? 'Dismiss'}
+          onClick={() => props.onDismiss?.()}
         >
           <XIcon />
         </button>
