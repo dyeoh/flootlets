@@ -17,7 +17,7 @@ import { join, resolve } from 'node:path';
 import { buildRegistry, readRegistry } from './build-registry';
 
 /** Pinned, so a CLI release can't change what the test checks without us noticing. */
-const SHADCN = 'shadcn@4.21.4';
+const SHADCN = 'shadcn@4.24.1';
 const keep = process.argv.includes('--keep');
 
 // Async, so the registry server below keeps answering while the CLI runs.
