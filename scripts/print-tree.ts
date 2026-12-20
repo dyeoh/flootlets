@@ -25,6 +25,7 @@ interface Entry {
 /** Root-level directories and files, then everything below them, by path. */
 export const LAYOUT: Record<string, Entry> = {
   '.github': { note: 'CI, the docs deploy and release-please' },
+  api: { note: 'the public-surface report the semver gate compares (bun run api:update)' },
   docs: { note: 'the Astro + Starlight docs site (GitHub Pages)', children: 'listed' },
   'docs/plans': { note: 'design notes for work not done yet' },
   'docs/src': { note: 'the site itself', children: 'listed' },
