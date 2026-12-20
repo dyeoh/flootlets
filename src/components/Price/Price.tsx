@@ -36,7 +36,7 @@ export function Price(props: PriceProps) {
   // Only a genuinely higher price in the same currency counts as a discount.
   const was = () => {
     const c = props.compareAt;
-    return c && c.currency === props.amount.currency && c.amount > props.amount.amount ? c : null;
+    return c?.currency === props.amount.currency && c.amount > props.amount.amount ? c : null;
   };
   return (
     <span

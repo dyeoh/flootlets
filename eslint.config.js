@@ -18,17 +18,6 @@ export default [
     // what a rule reports and deletes its line here. Nothing may be added.
     name: 'flootlets/rollout',
     rules: {
-      '@typescript-eslint/prefer-regexp-exec': 'off',
-      '@typescript-eslint/non-nullable-type-assertion-style': 'off',
-      '@typescript-eslint/no-misused-spread': 'off',
-      '@typescript-eslint/prefer-optional-chain': 'off',
-      '@typescript-eslint/require-await': 'off',
-      '@typescript-eslint/prefer-includes': 'off',
-      '@typescript-eslint/unbound-method': 'off',
-      '@typescript-eslint/no-unsafe-assignment': 'off',
-      '@typescript-eslint/no-unsafe-return': 'off',
-      '@typescript-eslint/no-unnecessary-type-assertion': 'off',
-      '@typescript-eslint/no-confusing-non-null-assertion': 'off',
       '@typescript-eslint/no-deprecated': 'off',
       'flootlets/require-data-slot': 'off',
       'jsx-a11y-x/no-interactive-element-to-noninteractive-role': 'off',

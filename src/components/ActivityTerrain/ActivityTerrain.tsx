@@ -671,7 +671,7 @@ export function ActivityTerrain(props: ActivityTerrainProps) {
     };
 
     const onPointerEnd = (event: PointerEvent) => {
-      if (!press || event.pointerId !== press.id) return;
+      if (event.pointerId !== press?.id) return;
       const released = press;
       press = null;
       setDragging(false);

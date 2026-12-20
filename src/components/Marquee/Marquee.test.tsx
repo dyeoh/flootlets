@@ -48,7 +48,7 @@ describe('Marquee', () => {
     const root = container.firstElementChild as HTMLElement;
     expect(root).toHaveAttribute('data-orientation', 'horizontal');
     expect(root).toHaveClass('flex-row');
-    const track = container.querySelector('[data-slot="marquee-track"]') as HTMLElement;
+    const track = container.querySelector<HTMLElement>('[data-slot="marquee-track"]')!;
     expect(track).toHaveClass('animate-marquee-x', 'flex-row');
   });
 
@@ -57,35 +57,36 @@ describe('Marquee', () => {
     const root = container.firstElementChild as HTMLElement;
     expect(root).toHaveAttribute('data-orientation', 'vertical');
     expect(root).toHaveClass('flex-col', 'h-full');
-    const track = container.querySelector('[data-slot="marquee-track"]') as HTMLElement;
+    const track = container.querySelector<HTMLElement>('[data-slot="marquee-track"]')!;
     expect(track).toHaveClass('animate-marquee-y', 'flex-col');
   });
 
   test('reverse flips the animation direction', () => {
     const { container } = render(() => <Marquee reverse>content</Marquee>);
-    const track = container.querySelector('[data-slot="marquee-track"]') as HTMLElement;
+    const track = container.querySelector<HTMLElement>('[data-slot="marquee-track"]')!;
     expect(track).toHaveClass('[animation-direction:reverse]');
   });
 
   test('pauseOnHover adds the group-hover pause class', () => {
     const { container } = render(() => <Marquee pauseOnHover>content</Marquee>);
-    const track = container.querySelector('[data-slot="marquee-track"]') as HTMLElement;
+    const track = container.querySelector<HTMLElement>('[data-slot="marquee-track"]')!;
     expect(track).toHaveClass('group-hover:[animation-play-state:paused]');
   });
 
   test('the animation always pauses for reduced motion', () => {
     const { container } = render(() => <Marquee>content</Marquee>);
-    const track = container.querySelector('[data-slot="marquee-track"]') as HTMLElement;
+    const track = container.querySelector<HTMLElement>('[data-slot="marquee-track"]')!;
     expect(track).toHaveClass('motion-reduce:[animation-play-state:paused]');
   });
 
   test('speed sets the loop duration from the measured track and gap', () => {
     // jsdom has no layout: give each track a width and the root a 16px gap.
     const width = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(304);
-    const real = window.getComputedStyle;
+    // Marquee reads only the gaps; spreading a real CSSStyleDeclaration
+    // would copy none of its getters anyway.
     const styles = vi
       .spyOn(window, 'getComputedStyle')
-      .mockImplementation((el) => ({ ...real(el), columnGap: '16px', rowGap: '16px' }));
+      .mockImplementation(() => ({ columnGap: '16px', rowGap: '16px' }) as CSSStyleDeclaration);
     try {
       const { container } = render(() => <Marquee speed={80}>content</Marquee>);
       const root = container.firstElementChild as HTMLElement;

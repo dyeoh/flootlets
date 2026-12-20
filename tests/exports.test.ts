@@ -17,8 +17,8 @@ test('every exported component and helper is exported from src/index.ts', () => 
       (f) => /\.tsx?$/.test(f) && !f.includes('.test.'),
     )) {
       const source = readFileSync(join('src/components', dir, file), 'utf8');
-      for (const m of source.matchAll(/^export function (\w+)/gm)) {
-        if (!(m[1]! in flootlets)) missing.push(`${m[1]} (${dir}/${file})`);
+      for (const [, name = ''] of source.matchAll(/^export function (\w+)/gm)) {
+        if (!(name in flootlets)) missing.push(`${name} (${dir}/${file})`);
       }
     }
   }
