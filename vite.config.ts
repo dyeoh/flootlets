@@ -21,7 +21,7 @@ export default defineConfig({
       formats: ['es'],
       fileName: () => 'browser/index.js',
     },
-    rollupOptions: { external },
+    rolldownOptions: { external },
     sourcemap: true,
   },
 });
