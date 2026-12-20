@@ -39,8 +39,11 @@ provide one copy each. flootlets needs Solid 2 (`solid-js` and `@solidjs/web`
 are peer dependencies) and builds on Kobalte 2. Tailwind itself
 runs in the app, which points `@source` at `node_modules/flootlets/dist` so the
 components' classes are generated.
-TypeScript is pinned to 5.9: TypeScript 7 (the native rewrite) has no JS API yet,
-which the build tooling relies on.
+TypeScript is pinned to 5.9 because typescript-eslint (8.76) supports only
+TypeScript below 6.1 and refuses to load with TypeScript 7. Everything else
+(`tsc`, the build's `.d.ts` output, Vite, Vitest, Astro) already works on 7;
+the smoke app's tsconfig would also have to drop `baseUrl`, which 7 removed.
+Move when typescript-eslint supports 7 (typescript-eslint issue #10940).
 
 ### Styling: Tailwind v4 with shadcn/ui's conventions
 

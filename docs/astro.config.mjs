@@ -20,6 +20,10 @@ const library = dev
 export default defineConfig({
   site: 'https://dyeoh.github.io',
   base: '/flootlets',
+  // Starlight forced `where` until 0.43. Keeping it means scoped styles keep
+  // zero specificity, so the theme and Tailwind utilities on examples win as
+  // they always have; Astro's default `attribute` would need a visual review.
+  scopedStyleStrategy: 'where',
   integrations: [
     starlight({
       title: 'flootlets',

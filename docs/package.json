@@ -9,14 +9,14 @@
   },
   "dependencies": {
     "@astrojs/solid-js": "^8.0.1",
-    "@astrojs/starlight": "^0.42.5",
+    "@astrojs/starlight": "^0.43.3",
     "@astrojs/starlight-tailwind": "^5.0.0",
-    "@kobalte/core": "^2.1.0",
-    "@solidjs/web": "^2.0.5",
-    "@tailwindcss/vite": "^4.3.3",
-    "astro": "^7.5.1",
-    "solid-js": "^2.0.5",
-    "tailwindcss": "^4.3.3"
+    "@kobalte/core": "^2.1.1",
+    "@solidjs/web": "^2.0.6",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.2",
+    "solid-js": "^2.0.6",
+    "tailwindcss": "^4.3.5"
   },
   "//": "@kobalte/core is listed so Astro compiles it for the server; flootlets itself comes in by alias (see astro.config.mjs)."
 }

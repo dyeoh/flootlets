@@ -19,20 +19,9 @@ configure({
   },
 });
 
-// jsdom has no matchMedia (used for prefers-color-scheme / reduced motion).
-// Always "no match"; tests needing a specific answer stub it themselves.
-if (!window.matchMedia) {
-  window.matchMedia = (query: string) => ({
-    matches: false,
-    media: query,
-    onchange: null,
-    addListener: () => {},
-    removeListener: () => {},
-    addEventListener: () => {},
-    removeEventListener: () => {},
-    dispatchEvent: () => false,
-  });
-}
+// matchMedia and pointer capture need no stubs: jsdom 31.1 added both. Its
+// matchMedia reports no reduced-motion or dark-scheme preference, which is
+// the default these tests assume; tests needing another answer stub it.
 
 // jsdom has no ResizeObserver or real layout (everything is 0 wide); the
 // stub only needs to exist for components that measure themselves.
@@ -42,13 +31,6 @@ if (!window.ResizeObserver) {
     unobserve() {}
     disconnect() {}
   };
-}
-
-// jsdom has no pointer capture; Kobalte's swipe and press handling call it.
-if (!Element.prototype.hasPointerCapture) {
-  Element.prototype.hasPointerCapture = () => false;
-  Element.prototype.setPointerCapture = () => {};
-  Element.prototype.releasePointerCapture = () => {};
 }
 
 // jsdom's window.scrollTo only logs "Not implemented"; Kobalte 2 calls it
