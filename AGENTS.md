@@ -7,6 +7,59 @@ _using_ flootlets, read [README.md](README.md).
 Short version: **Tailwind and shadcn/ui conventions, theme variables for every
 colour, server-render first, and accessibility isn't optional.**
 
+## Where things are
+
+Every file has one obvious place, so you can guess a path instead of
+searching for it. `tests/structure.test.ts` enforces this layout and keeps
+the map below current (it is printed by `scripts/print-tree.ts`, which holds
+the notes):
+
+<!-- tree:start (bun scripts/print-tree.ts --write) -->
+
+```text
+flootlets/
+├── .github/             CI, the docs deploy and release-please
+├── docs/                the Astro + Starlight docs site (GitHub Pages)
+│   ├── plans/           design notes for work not done yet
+│   └── src/             the site itself
+│       ├── components/  Astro components the pages use (Example, Install)
+│       ├── content/     the .mdx pages; content/docs/components/ has one per component
+│       ├── examples/    live examples; each page renders them and shows their ?raw code
+│       ├── lib/         helpers for the pages (theme tokens)
+│       └── styles/      Tailwind entry and docs-only CSS
+├── scripts/             build and maintenance scripts: bun scripts/<name>.ts
+├── src/                 the package source; everything but src/test ships
+│   ├── components/      one folder per component family
+│   │   └── <Name>/      <Name>.tsx + <Name>.test.tsx; pure helpers beside them, each with a test
+│   ├── lib/             pure helpers (<topic>.ts + <topic>.test.ts); never import components
+│   ├── styles/          theme.css: theme variables, base rules, animations
+│   ├── test/            shared test setup and helpers (not shipped)
+│   └── index.ts         the package entry, and the only barrel
+├── tests/               cross-cutting suites only: SSR, registry, exports, theme, structure
+│   └── registry-smoke/  the app the registry smoke test installs every item into
+├── AGENTS.md            conventions and decisions: read before changing anything
+├── eslint.config.js     lint rules, run by bun run lint
+└── registry.json        the shadcn registry items, built into docs/public/r/
+```
+
+<!-- tree:end -->
+
+- **A component's folder holds everything about it:** `Button/Button.tsx`, its
+  test `Button.test.tsx`, and any pure helper modules (kebab-case, each with
+  its own test). Component files and folders are PascalCase; everything else
+  is kebab-case. One component family per folder (`Layout` holds `Stack`,
+  `Cluster` and `Grid`).
+- **Field** is the one folder without a component: the props and classes the
+  form components share. It belongs in `src/lib`, but its registry item is
+  copied to `registry/flootlets/ui/field.ts`, and moving it would move that
+  path for every app that installed it.
+- **`tests/`** holds only suites that span the package (SSR, registry, exports,
+  theme, classes, structure). They import the package through `../src`, as an
+  app would; a single component's tests go beside it.
+- **Shared test helpers** go in `src/test/` (`axe.ts`, `form.ts`,
+  `fixtures.ts`), not in a test file.
+- **No barrels** (`index.ts`) except `src/index.ts`, the package entry.
+
 ---
 
 ## 1. Design decisions
@@ -103,8 +156,8 @@ on hover that browsers don't add to buttons by default (in theme.css).
 
 ## 2. Conventions
 
-- **One folder per component:** `src/components/Button/` holds `Button.tsx`
-  (component and its `buttonVariants`) and `Button.test.tsx`. Export both from
+- **A new component** (its folder as in [Where things are](#where-things-are),
+  the component and its `buttonVariants` in `Button.tsx`): export both from
   `src/index.ts`, and add it to `registry.json`. Give its registry item one
   category (`"categories": ["forms"]`): the ids and their order are in
   `docs/sidebar.mjs`, which builds the docs sidebar from them, and the README
@@ -211,7 +264,8 @@ sideEffect(value))`. Create them in the component body, never inside
   `tests/classes.test.ts` compiles every class the components use and fails on
   any Tailwind doesn't know; `tests/exports.test.ts` checks every component is
   exported from the package entry (a missing export once slipped through
-  unnoticed).
+  unnoticed); `tests/structure.test.ts` checks the file layout and the map at
+  the top of this file.
 - Regression tests for browser-only bugs (like the Carousel's) simulate the
   geometry jsdom lacks. Check such a test fails with the fix removed.
 - `bun run lint` fails on any warning: eslint-plugin-solid's warnings are real
