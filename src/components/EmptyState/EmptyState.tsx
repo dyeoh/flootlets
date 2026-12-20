@@ -2,7 +2,7 @@
  * EmptyState: what to show when there's nothing to show yet, like an empty
  * cart or a search with no results, with a way forward.
  */
-import { Dynamic, type JSX } from '@solidjs/web';
+import { dynamic, type JSX } from '@solidjs/web';
 import { omit, Show } from 'solid-js';
 
 import { cn } from '../../lib/utils';
@@ -20,6 +20,7 @@ export interface EmptyStateProps extends Omit<JSX.HTMLAttributes<HTMLDivElement>
 
 export function EmptyState(props: EmptyStateProps) {
   const rest = omit(props, 'title', 'description', 'icon', 'action', 'headingLevel', 'class');
+  const Heading = dynamic(() => `h${props.headingLevel ?? 2}` as const);
   return (
     <div
       data-slot="empty-state"
@@ -38,9 +39,7 @@ export function EmptyState(props: EmptyStateProps) {
           {props.icon}
         </div>
       </Show>
-      <Dynamic component={`h${props.headingLevel ?? 2}`} class="m-0 text-xl font-semibold">
-        {props.title}
-      </Dynamic>
+      <Heading class="m-0 text-xl font-semibold">{props.title}</Heading>
       <Show when={props.description}>
         <p class="m-0 max-w-[36ch] text-muted-foreground">{props.description}</p>
       </Show>

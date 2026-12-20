@@ -179,7 +179,7 @@ on hover that browsers don't add to buttons by default (in theme.css).
   gives what to forward; the props the component handles are read from `props`
   itself (`props.class`), where they are used.
 - **Imports:** reactivity and control flow (`createSignal`, `Show`, `For`,
-  `omit`) come from `solid-js`; anything about the DOM (`JSX` types, `Dynamic`,
+  `omit`) come from `solid-js`; anything about the DOM (`JSX` types, `dynamic()`,
   `Portal`, `render`, `renderToString`) from `@solidjs/web`.
 - **Money** is `{ amount, currency }` in minor units, the same shape the
   gnerkulfloot API returns. Format it with the shared helper, never by hand.
@@ -187,7 +187,7 @@ on hover that browsers don't add to buttons by default (in theme.css).
   JSX creates real DOM nodes, so rendering one constant in two places _moves_
   the node and leaves the first place empty. Make it a component (`<CheckIcon />`).
 - **Reactive props:** never pick between elements with an early `return` based on
-  a prop (it runs once); use `<Show>`, `<Dynamic>` or JSX expressions.
+  a prop (it runs once); use `<Show>`, `dynamic()` or JSX expressions.
 - **Browser-only code** (Kobalte parts that can't server-render, `window`, layout
   reads, observers) runs in `onSettled` or behind a mounted signal, so the
   server render and the first browser render match. `onSettled` returns its

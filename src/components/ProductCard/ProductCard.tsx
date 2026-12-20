@@ -15,7 +15,7 @@
  * product name, not a card full of nested links. Actions sit above it, so
  * their own buttons still work. Presentational only: it fetches nothing.
  */
-import { Dynamic, type JSX } from '@solidjs/web';
+import { dynamic, type JSX } from '@solidjs/web';
 import { omit } from 'solid-js';
 
 import { cn } from '../../lib/utils';
@@ -86,9 +86,9 @@ export interface ProductCardTitleProps extends JSX.HTMLAttributes<HTMLHeadingEle
 
 function Title(props: ProductCardTitleProps) {
   const rest = omit(props, 'href', 'level', 'class', 'children');
+  const Heading = dynamic(() => `h${props.level ?? 3}` as const);
   return (
-    <Dynamic
-      component={`h${props.level ?? 3}`}
+    <Heading
       data-slot="product-card-title"
       class={cn('m-0 text-base leading-tight font-semibold', props.class)}
       {...rest}
@@ -101,7 +101,7 @@ function Title(props: ProductCardTitleProps) {
       >
         {props.children}
       </a>
-    </Dynamic>
+    </Heading>
   );
 }
 
